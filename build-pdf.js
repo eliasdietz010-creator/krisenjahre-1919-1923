@@ -1,172 +1,102 @@
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
+const path = require('path');
 
 const W = 595.28, H = 841.89, M = 34;
+const CW = W - 2 * M;
+
 const C = {
-  paper: '#F4EEE1', ink: '#191410', red: '#8F1F18', muted: '#5B5347',
-  line: '#C8BBA1', band: '#1B1611'
+  paper: '#F4EEE1', paper2: '#FFFCF3', ink: '#191410', red: '#8F1F18',
+  muted: '#5B5347', line: '#C8BBA1', band: '#1B1611', tint: '#EDE4D1',
+  imgBg: '#DFD3B9', soft: '#E3D8C0'
 };
 
-const IMAGES = [
-  { url: 'https://www.codebuff.com/api/v1/generate-image/82177d55-c882-4ad5-b0b6-d2d6fe1a6270.jpg',
-    n: '01', t: 'Kapp-Putsch', d: '13.–17. MÄRZ 1920',
-    c: 'Berlin, März 1920: Putschisten und Generalstreik – die Republik steht still.' },
-  { url: 'https://www.codebuff.com/api/v1/generate-image/68b87661-0f8c-4a6d-af50-e524c85570e3.jpg',
-    n: '02', t: 'Politische Morde', d: '1921–1922',
-    c: 'Attentate auf Erzberger (1921) und Rathenau (1922): Terror von rechts.' },
-  { url: 'https://www.codebuff.com/api/v1/generate-image/397dda70-d941-4674-b6af-17ded91ac44b.jpg',
-    n: '03', t: 'Ruhrbesetzung', d: 'AB 11. JANUAR 1923',
-    c: 'Französische und belgische Truppen besetzen ab Januar 1923 das Ruhrgebiet.' },
-  { url: 'https://www.codebuff.com/api/v1/generate-image/77529e27-79b3-4056-a60e-69a7de81e937.jpg',
-    n: '04', t: 'Hyperinflation', d: '1923',
-    c: 'Geld wird wertlos: Im Herbst 1923 tapeziert man mit Banknoten.' },
-  { url: 'https://www.codebuff.com/api/v1/generate-image/0e5557c9-c3c3-4f55-9559-eac0be78bd01.jpg',
-    n: '05', t: 'Hitlerputsch', d: '8./9. NOVEMBER 1923',
-    c: 'München, 9. November 1923: Der Marsch zur Feldherrnhalle wird gestoppt.' }
-];
+const UA = 'KrisenjahreSchulprojekt/1.0 (Schulprojekt Geschichte)';
+
+// Stabiler Zweitweg über Special:FilePath, falls upload.wikimedia.org blockt.
+function commonsPath(name) {
+  return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(name) + '?width=900';
+}
+
+/* ------------------------------------------------------------------ Bilder */
+const BILDER = {
+  kapp: {
+    file: 'kapp.jpg',
+    url: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Bundesarchiv_Bild_146-1972-033-17%2C_Kapp-Putsch%2C_Panzerfahrzeug%2C_Berlin.jpg',
+    kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 146-1972-033-17 (Otto Haeckel)',
+    url2: commonsPath('Bundesarchiv Bild 146-1972-033-17, Kapp-Putsch, Panzerfahrzeug, Berlin.jpg')
+  },
+  rathenau: {
+    file: 'morde.jpg',
+    url: 'https://upload.wikimedia.org/wikipedia/commons/2/22/Bundesarchiv_Bild_183-L40010%2C_Walter_Rathenau.jpg',
+    kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 183-L40010', anchor: 0.02,
+    url2: commonsPath('Bundesarchiv Bild 183-L40010, Walter Rathenau.jpg')
+  },
+  ruhr: {
+    file: 'ruhr.jpg',
+    url: 'https://upload.wikimedia.org/wikipedia/commons/4/4a/Bundesarchiv_Bild_183-R09876%2C_Ruhrbesetzung.jpg',
+    kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 183-R09876',
+    url2: commonsPath('Bundesarchiv Bild 183-R09876, Ruhrbesetzung.jpg')
+  },
+  geld: {
+    file: 'inflation.jpg',
+    url: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Bundesarchiv_Bild_102-00104%2C_Inflation%2C_Tapezieren_mit_Geldscheinen.jpg',
+    kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 102-00104 (Georg Pahl)', anchor: 0.42,
+    url2: commonsPath('Bundesarchiv Bild 102-00104, Inflation, Tapezieren mit Geldscheinen.jpg')
+  },
+  putsch: {
+    file: 'putsch.jpg',
+    url: 'https://upload.wikimedia.org/wikipedia/commons/8/89/Bundesarchiv_Bild_119-1426%2C_Hitler-Putsch%2C_M%C3%BCnchen%2C_Odeonsplatz.jpg',
+    kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 119-1426',
+    url2: commonsPath('Bundesarchiv Bild 119-1426, Hitler-Putsch, München, Odeonsplatz.jpg')
+  },
+  kiMorde: {
+    file: null,
+    url: 'https://www.codebuff.com/api/v1/generate-image/68b87661-0f8c-4a6d-af50-e524c85570e3.jpg',
+    kind: 'KI', credit: 'KI-Illustration (Freebuff, 2026)'
+  }
+};
+
+async function loadOne(key) {
+  const b = BILDER[key];
+  if (!b) return null;
+  if (b.file) {
+    const p = path.join(__dirname, 'bilder', b.file);
+    try {
+      if (fs.existsSync(p)) {
+        const buf = fs.readFileSync(p);
+        if (buf.length > 800) { console.log('IMAGE_LOCAL ' + key + ' ' + buf.length); return buf; }
+      }
+    } catch (e) { /* fall through to URL */ }
+  }
+  const sources = [b.url, b.url2].filter(Boolean);
+  for (const src of sources) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const r = await fetch(src, { headers: { 'User-Agent': UA } });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const buf = Buffer.from(await r.arrayBuffer());
+        if (buf.length < 800) throw new Error('zu klein');
+        console.log('IMAGE_URL ' + key + ' ' + buf.length);
+        return buf;
+      } catch (e) {
+        console.log('IMAGE_RETRY ' + key + ' ' + e.message);
+        await new Promise(function (res) { setTimeout(res, 350 * (attempt + 1)); });
+      }
+    }
+  }
+  console.log('IMAGE_FAIL ' + key);
+  return null;
+}
 
 async function loadImages() {
-  let ok = 0;
-  const out = [];
-  for (const img of IMAGES) {
-    let buf = null;
-    try {
-      const r = await fetch(img.url);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      buf = Buffer.from(await r.arrayBuffer());
-      ok++;
-    } catch (e) {
-      console.log('IMAGE_FAIL ' + img.n + ' ' + e.message);
-    }
-    out.push(buf);
-  }
-  console.log('IMAGES_OK=' + ok);
+  const out = {};
+  for (const key of Object.keys(BILDER)) out[key] = await loadOne(key);
+  console.log('IMAGES_OK=' + Object.keys(out).filter(function (k) { return !!out[k]; }).length + '/' + Object.keys(BILDER).length);
   return out;
 }
 
-function pageOne(doc) {
-  doc.rect(0, 0, W, H).fill(C.paper);
-  doc.rect(0, 0, W, 6).fill(C.red);
-
-  doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.red)
-    .text('WEIMARER REPUBLIK · KRISENJAHRE', M, 18, { characterSpacing: 1, lineBreak: false });
-  doc.font('Helvetica').fontSize(6.6).fillColor(C.muted)
-    .text('GESCHICHTE · PLAKAT', 0, 18, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
-  doc.moveTo(M, 31).lineTo(W - M, 31).lineWidth(0.6).strokeColor(C.line).stroke();
-
-  let y = 40;
-  doc.font('Times-Bold').fontSize(80).fillColor(C.ink).text('Krisenjahre', M, y, { lineBreak: false });
-  y += 76;
-  doc.font('Times-Bold').fontSize(80).fillColor(C.red).text('1919–1923', M, y, { lineBreak: false });
-  y += 86;
-
-  doc.font('Helvetica').fontSize(10.6).fillColor(C.muted)
-    .text('Fünf Krisen, die die junge Republik an den Rand brachten – jede mit ihren Ursachen, ihrem Verlauf und ihren Folgen. Die Reihenfolge folgt der Chronologie.', M, y, { width: 470, lineGap: 2.5 });
-  y += 42;
-
-  const tl = [
-    ['11. AUGUST 1919', 'Weimarer Verfassung'],
-    ['13. MÄRZ 1920', 'Kapp-Putsch'],
-    ['26. AUGUST 1921', 'Mord an Erzberger'],
-    ['24. JUNI 1922', 'Mord an Rathenau'],
-    ['11. JANUAR 1923', 'Ruhrbesetzung'],
-    ['8./9. NOV. 1923', 'Hitlerputsch']
-  ];
-  const colW = (W - 2 * M - 5 * 9) / 6;
-  doc.moveTo(M, y).lineTo(W - M, y).lineWidth(0.9).strokeColor(C.red).stroke();
-  let x = M;
-  tl.forEach(function (item) {
-    doc.font('Helvetica-Bold').fontSize(5.6).fillColor(C.red)
-      .text(item[0], x, y + 6, { width: colW, characterSpacing: 0.3 });
-    doc.font('Helvetica').fontSize(6.6).fillColor(C.ink)
-      .text(item[1], x, y + 14, { width: colW });
-    x += colW + 9;
-  });
-  y += 34;
-
-  doc.font('Helvetica-Bold').fontSize(5.7).fillColor(C.red);
-  doc.text('KRISE', M, y, { characterSpacing: 1, lineBreak: false });
-  doc.text('URSACHEN', M + 100, y, { characterSpacing: 1, lineBreak: false });
-  doc.text('VERLAUF', M + 230, y, { characterSpacing: 1, lineBreak: false });
-  doc.text('FOLGEN', M + 360, y, { characterSpacing: 1, lineBreak: false });
-  y += 12;
-
-  const crises = [
-    { n: '01', d: '13.–17. MÄRZ 1920', t: 'Kapp-Putsch',
-      u: 'Offiziere und Freikorps verachten die Republik und fürchten ihre Auflösung; die Reichswehr steht den Putschisten näher als der Regierung.',
-      v: 'Kapp und General von Lüttwitz rufen am 13. März 1920 in Berlin eine neue Regierung aus. Die Regierung flieht, der Generalstreik bricht den Putsch.',
-      f: 'Nach vier Tagen ist der Putsch zu Ende; es folgt der Ruhraufstand. Kurzfristig stärkt die Abwehr die Republik, dauerhaft bleibt die Rechte eine Gefahr.' },
-    { n: '02', d: '1919–1922', t: 'Politische Morde',
-      u: 'Rechtsradikale Geheimbünde wie die „Organisation Consul“ führen den Kampf gegen die Demokratie mit Attentaten weiter; Waffen und Netzwerke aus der Kriegszeit bestehen fort.',
-      v: 'Attentate auf Matthias Erzberger (1921), Karl Gareis (1921) und Walther Rathenau (1922); die Täter fliehen oder erhalten milde Strafen.',
-      f: 'Republikschutzgesetz 1922. Gumbel zählt 354 politische Morde von rechts – die meisten bleiben ungesühnt.' },
-    { n: '03', d: 'AB 11. JANUAR 1923', t: 'Ruhrbesetzung',
-      u: 'Das Reich bleibt mit den Reparationen (132 Mrd. Goldmark) im Rückstand; Frankreich und Belgien wollen Kohle und Zahlungen erzwingen.',
-      v: 'Am 11. Januar 1923 besetzen französische und belgische Truppen das Ruhrgebiet. Die Regierung ruft zum passiven Widerstand auf; das Reich bezahlt Streik und Sabotage.',
-      f: 'Der Ruhrkampf lähmt die Wirtschaft und wird mit gedrucktem Geld finanziert. Im September 1923 bricht die Regierung den Widerstand ab.' },
-    { n: '04', d: '1923', t: 'Hyperinflation',
-      u: 'Kriegsschulden, Reparationen und der passive Widerstand: Der Staat finanziert sich über immer neue Banknoten statt über Steuern.',
-      v: 'Der Dollar steigt von 18.000 Mark (Januar) auf 4,2 Billionen Mark (20. November); ein Brot kostet 201 Milliarden Mark. Löhne werden täglich ausgezahlt.',
-      f: 'Sparer und Rentner verlieren alles, Schuldner gewinnen. Die Rentenmark (15. November, 1 : 1 Billion) beendet die Inflation.' },
-    { n: '05', d: '8./9. NOVEMBER 1923', t: 'Hitlerputsch',
-      u: 'Die NSDAP will die Republik stürzen; die Krise in Bayern und das Vorbild Mussolinis ermutigen Hitler zum Marsch auf Berlin.',
-      v: 'Am 8. November 1923 ruft Hitler im Bürgerbräukeller die „nationale Revolution“ aus; am 9. November stoppt die Polizei den Marsch zur Feldherrnhalle – 16 Putschisten sterben.',
-      f: 'NSDAP verboten, Hitler fünf Jahre Festungshaft (nach neun Monaten frei). Danach setzt die Partei auf „Legalität“ und Propaganda.' }
-  ];
-
-  const cw = 120, gap = 10, x0 = M + 100;
-  crises.forEach(function (c) {
-    doc.moveTo(M, y).lineTo(W - M, y).lineWidth(0.5).strokeColor(C.line).stroke();
-    y += 7;
-    doc.font('Helvetica-Bold').fontSize(6).fillColor(C.red)
-      .text(c.n + ' · ' + c.d, M, y, { width: 92, characterSpacing: 0.3 });
-    doc.font('Times-Bold').fontSize(13).fillColor(C.ink)
-      .text(c.t, M, y + 9, { width: 92 });
-
-    const parts = [['URSACHEN', c.u], ['VERLAUF', c.v], ['FOLGEN', c.f]];
-    let maxH = 0;
-    parts.forEach(function (p, i) {
-      const px = x0 + i * (cw + gap);
-      doc.font('Helvetica-Bold').fontSize(5.4).fillColor(C.red)
-        .text(p[0], px, y, { width: cw, characterSpacing: 0.7, lineBreak: false });
-      doc.font('Helvetica').fontSize(7.5).fillColor(C.ink);
-      const h = doc.heightOfString(p[1], { width: cw, lineGap: 1.1 });
-      doc.text(p[1], px, y + 7, { width: cw, lineGap: 1.1 });
-      if (h > maxH) maxH = h;
-    });
-    y += Math.max(56, 7 + maxH + 12);
-  });
-
-  y += 14;
-  const bandH = 46;
-  doc.rect(M, y, W - 2 * M, bandH).fill(C.band);
-  doc.font('Helvetica-Bold').fontSize(5.8).fillColor('#C8BBA1')
-    .text('DIE REPUBLIK ÜBERLEBT – DER PREIS IST HOCH', M + 10, y + 9, { characterSpacing: 1, lineBreak: false });
-  doc.font('Times-Bold').fontSize(11).fillColor(C.paper);
-  doc.text('4,2 Billionen Mark = 1 Dollar', M + 10, y + 24, { lineBreak: false });
-  doc.text('201 Mrd. Mark je Brot', M + 200, y + 24, { lineBreak: false });
-  doc.text('354 : 22 Morde', M + 360, y + 24, { lineBreak: false });
-  y += bandH + 16;
-
-  doc.font('Helvetica').fontSize(5.6).fillColor(C.muted)
-    .text('Quellen: Deutscher Bundestag, „Hyperinflation 1923“ · Deutsches Historisches Museum, LeMO · E. J. Gumbel, „Vier Jahre politischer Mord“ (1922) · Bundesarchiv, Akten der Reichskanzlei. Alle Links: krisenjahre-1919-1923.onrender.com', M, H - 40, { width: 440, lineGap: 1 });
-  doc.font('Helvetica-Bold').fontSize(5.6).fillColor(C.muted)
-    .text('BILDER: SEITE 2', 0, H - 40, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
-
-  console.log('PAGE1_CONTENT_BOTTOM=' + Math.round(y));
-}
-
-function drawCover(doc, buf, x, y, w, h) {
-  const img = doc.openImage(buf);
-  const s = Math.max(w / img.width, h / img.height);
-  const dw = img.width * s;
-  const dh = img.height * s;
-  doc.save();
-  doc.rect(x, y, w, h).clip();
-  doc.image(buf, x + (w - dw) / 2, y + (h - dh) / 2, { width: dw, height: dh });
-  doc.restore();
-}
-
+/* --------------------------------------------------------------- Geometrie */
 function mulberry32(a) {
   return function () {
     a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -176,15 +106,28 @@ function mulberry32(a) {
   };
 }
 
-function tornPoints(w, h, seed) {
+// Gerissene Papierkante: unregelmäßige Schritte, tiefe Einrisse, feine Wackler.
+function tornPath(w, h, seed) {
   const rnd = mulberry32(seed);
   const pts = [];
-  const step = 15;
-  const amp = 3.2;
-  for (let x = 0; x <= w; x += step) pts.push([x, -rnd() * amp]);
-  for (let y = 0; y <= h; y += step) pts.push([w + rnd() * amp, y]);
-  for (let x = w; x >= 0; x -= step) pts.push([x, h + rnd() * amp]);
-  for (let y = h; y >= 0; y -= step) pts.push([rnd() * amp, y]);
+
+  function edge(x1, y1, x2, y2, ox, oy) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const n = Math.max(3, Math.round(len / 7.2));
+    for (let i = 0; i <= n; i++) {
+      if (i === 0 && pts.length) continue;
+      const t = i / n;
+      let amp = rnd() * 4.8 - 1.2;
+      if (rnd() < 0.14) amp += 3.0 + rnd() * 4.8;
+      if (i === 0 || i === n) amp = 0;
+      pts.push([x1 + (x2 - x1) * t + ox * amp, y1 + (y2 - y1) * t + oy * amp]);
+    }
+  }
+
+  edge(0, 0, w, 0, 0, -1);
+  edge(w, 0, w, h, 1, 0);
+  edge(w, h, 0, h, 0, 1);
+  edge(0, h, 0, 0, -1, 0);
   return pts;
 }
 
@@ -194,69 +137,441 @@ function tracePath(doc, pts) {
   doc.closePath();
 }
 
-function edgeFade(doc, x, y, w, h, color) {
-  const steps = 6, band = 1.5;
-  for (let i = 0; i < steps; i++) {
-    const a = 0.46 * (1 - i / steps);
-    doc.save();
-    doc.fillOpacity(a);
-    doc.rect(x, y + i * band, w, band).fill(color);
-    doc.rect(x, y + h - (i + 1) * band, w, band).fill(color);
-    doc.rect(x + i * band, y, band, h).fill(color);
-    doc.rect(x + w - (i + 1) * band, y, band, h).fill(color);
-    doc.restore();
+function drawCover(doc, buf, x, y, w, h, anchorY) {
+  const img = doc.openImage(buf);
+  const s = Math.max(w / img.width, h / img.height);
+  const dw = img.width * s, dh = img.height * s;
+  const ay = anchorY === undefined ? 0.5 : anchorY;
+  doc.save();
+  doc.rect(x, y, w, h).clip();
+  doc.image(buf, x + (w - dw) / 2, y + (h - dh) * ay, { width: dw, height: dh });
+  doc.restore();
+}
+
+function missingFrame(doc, x, y, w, h) {
+  doc.rect(x, y, w, h).fill(C.imgBg);
+  doc.rect(x, y, w, h).lineWidth(0.5).strokeColor(C.line).stroke();
+  doc.font('Helvetica').fontSize(5).fillColor(C.muted)
+    .text('BILD NICHT GELADEN', x, y + h / 2 - 3, { width: w, align: 'center', lineBreak: false });
+}
+
+// Eingeklebtes Foto: weißer Rand, weicher Schatten, leichte Drehung.
+function photoPlate(doc, buf, x, y, w, h, deg, label, anchorY) {
+  const pad = 1.7;
+  doc.save();
+  doc.translate(x + w / 2, y + h / 2);
+  doc.rotate(deg || 0);
+  doc.save();
+  doc.rect(-w / 2 + 1.7, -h / 2 + 2.3, w, h).fillOpacity(0.15).fill('#241E17');
+  doc.restore();
+  doc.rect(-w / 2, -h / 2, w, h).fill('#FFFFFF');
+  if (buf) drawCover(doc, buf, -w / 2 + pad, -h / 2 + pad, w - 2 * pad, h - 2 * pad, anchorY);
+  else missingFrame(doc, -w / 2 + pad, -h / 2 + pad, w - 2 * pad, h - 2 * pad);
+  doc.rect(-w / 2, -h / 2, w, h).lineWidth(0.35).strokeColor('#B9AD94').stroke();
+  if (label) {
+    doc.font('Helvetica-Bold').fontSize(4.4).fillColor('#FFFFFF');
+    const tw = doc.widthOfString(label) + 7;
+    doc.rect(-w / 2 + 3, -h / 2 + 3, tw, 7.4).fillOpacity(0.82).fill(C.band);
+    doc.fillOpacity(1).text(label, -w / 2 + 3, -h / 2 + 4.3, { width: tw, align: 'center', lineBreak: false, characterSpacing: 0.6 });
   }
+  doc.restore();
 }
 
-function rotatedBounds(x, y, w, h, deg) {
-  const a = deg * Math.PI / 180;
-  const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
-  const cx = x + w / 2, cy = y + h / 2;
-  const hw = (w / 2) * c + (h / 2) * s;
-  const hh = (w / 2) * s + (h / 2) * c;
-  return { left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh };
+// Gerissenes dunkles Band als Abschnittstrenner.
+function tornBand(doc, x, y, w, h, seed, fill, label, right) {
+  const rnd = mulberry32(seed);
+  const pts = [];
+  const n = Math.max(8, Math.round(w / 11));
+  let i;
+  for (i = 0; i <= n; i++) {
+    const t = i / n;
+    const j = Math.max(-2.4, Math.min(2.4, rnd() * 5.4 - 2.1));
+    pts.push([x + w * t, y + (i === 0 || i === n ? 0 : j)]);
+  }
+  for (i = 0; i <= 2; i++) pts.push([x + w + (rnd() * 2.6 - 0.4), y + h * i / 2]);
+  for (i = n; i >= 0; i--) {
+    const t = i / n;
+    const j = Math.max(-2.4, Math.min(2.4, rnd() * 5.4 - 2.1));
+    pts.push([x + w * t, y + h + (i === 0 || i === n ? 0 : j)]);
+  }
+  for (i = 1; i <= 2; i++) pts.push([x - (rnd() * 2.6 - 0.4), y + h - h * i / 2]);
+
+  doc.save();
+  doc.save();
+  doc.translate(1.6, 2.2);
+  tracePath(doc, pts);
+  doc.fillOpacity(0.13).fill('#241E17');
+  doc.restore();
+
+  tracePath(doc, pts);
+  doc.fill(fill);
+
+  doc.save();
+  tracePath(doc, pts);
+  doc.clip();
+  if (label) doc.font('Helvetica-Bold').fontSize(6.2).fillColor(C.paper)
+    .text(label, x + 11, y + h / 2 - 2.7, { characterSpacing: 1.5, lineBreak: false });
+  if (right) doc.font('Helvetica').fontSize(5.4).fillColor('#E8DFCB')
+    .text(right, x, y + h / 2 - 2.6, { width: w - 11, align: 'right', characterSpacing: 0.7, lineBreak: false });
+  doc.restore();
+  doc.restore();
 }
 
-function drawClipping(doc, buf, x, y, w, h, deg, seed, meta) {
-  const pts = tornPoints(w, h, seed);
-  const iw = w - 12, ih = 124, ix = 6, iy = 6;
+function arrowRight(doc, x, y, len, color, lw) {
+  doc.save();
+  doc.lineWidth(lw || 0.7).strokeColor(color);
+  doc.moveTo(x, y).lineTo(x + len - 3.4, y).stroke();
+  doc.polygon([x + len, y], [x + len - 4.6, y - 2.1], [x + len - 4.6, y + 2.1]).fill(color);
+  doc.restore();
+}
+
+function arrowDown(doc, x, y, len, color) {
+  doc.save();
+  doc.lineWidth(0.7).strokeColor(color);
+  doc.moveTo(x, y).lineTo(x, y + len - 3).stroke();
+  doc.polygon([x, y + len], [x - 2.1, y + len - 4.6], [x + 2.1, y + len - 4.6]).fill(color);
+  doc.restore();
+}
+
+function hair(doc, x1, x2, y, color, lw) {
+  doc.moveTo(x1, y).lineTo(x2, y).lineWidth(lw || 0.5).strokeColor(color).stroke();
+}
+
+/* ------------------------------------------------------------- Seiteninhalt */
+const KRISEN = [
+  {
+    n: '01', d: '13.–17. MÄRZ 1920', t: 'Kapp-Putsch', img: 'kapp',
+    u: 'Offiziere und Freikorps verachten die Republik und fürchten ihre Auflösung; die Reichswehr steht den Putschisten näher als der Regierung.',
+    v: 'Kapp und General von Lüttwitz rufen am 13. März 1920 in Berlin eine neue Regierung aus. Die Regierung flieht, der Generalstreik bricht den Putsch.',
+    f: 'Nach vier Tagen ist der Putsch zu Ende; es folgt der Ruhraufstand. Kurzfristig stärkt die Abwehr die Republik, dauerhaft bleibt die Rechte eine Gefahr.',
+    kern: 'Der Putsch scheitert am Generalstreik, nicht an der Reichswehr.'
+  },
+  {
+    n: '02', d: '1919–1922', t: 'Politische Morde', img: 'rathenau',
+    u: 'Rechtsradikale Geheimbünde wie die „Organisation Consul“ führen den Kampf gegen die Demokratie mit Attentaten weiter; Waffen und Netzwerke aus der Kriegszeit bestehen fort.',
+    v: 'Attentate auf Matthias Erzberger (1921), Karl Gareis (1921) und Walther Rathenau (1922); die Täter fliehen oder erhalten milde Strafen.',
+    f: 'Republikschutzgesetz 1922. Gumbel zählt 354 politische Morde von rechts – die meisten bleiben ungesühnt.',
+    kern: 'Der Staat schützt sich mit Gesetzen – die Täter kommen milde davon.'
+  },
+  {
+    n: '03', d: 'AB 11. JANUAR 1923', t: 'Ruhrbesetzung', img: 'ruhr',
+    u: 'Das Reich bleibt mit den Reparationen (132 Mrd. Goldmark) im Rückstand; Frankreich und Belgien wollen Kohle und Zahlungen erzwingen.',
+    v: 'Am 11. Januar 1923 besetzen französische und belgische Truppen das Ruhrgebiet. Die Regierung ruft zum passiven Widerstand auf; das Reich bezahlt Streik und Sabotage.',
+    f: 'Der Ruhrkampf lähmt die Wirtschaft und wird mit gedrucktem Geld finanziert. Im September 1923 bricht die Regierung den Widerstand ab.',
+    kern: 'Der Widerstand wird mit der Notenpresse bezahlt – und ruiniert die Mark.'
+  },
+  {
+    n: '04', d: '1923', t: 'Hyperinflation', img: 'geld',
+    u: 'Kriegsschulden, Reparationen und der passive Widerstand: Der Staat finanziert sich über immer neue Banknoten statt über Steuern.',
+    v: 'Der Dollar steigt von 18.000 Mark (Januar) auf 4,2 Billionen Mark (20. November); ein Brot kostet 201 Milliarden Mark. Löhne werden täglich ausgezahlt.',
+    f: 'Sparer und Rentner verlieren alles, Schuldner gewinnen. Die Rentenmark (15. November, 1 : 1 Billion) beendet die Inflation.',
+    kern: 'Wer spart, verliert alles; wer Schulden hat, gewinnt.'
+  },
+  {
+    n: '05', d: '8./9. NOVEMBER 1923', t: 'Hitlerputsch', img: 'putsch',
+    u: 'Die NSDAP will die Republik stürzen; die Krise in Bayern und das Vorbild Mussolinis ermutigen Hitler zum Marsch auf Berlin.',
+    v: 'Am 8. November 1923 ruft Hitler im Bürgerbräukeller die „nationale Revolution“ aus; am 9. November stoppt die Polizei den Marsch zur Feldherrnhalle – 16 Putschisten sterben.',
+    f: 'NSDAP verboten, Hitler fünf Jahre Festungshaft (nach neun Monaten frei). Danach setzt die Partei auf „Legalität“ und Propaganda.',
+    kern: 'Der Putsch scheitert – die NSDAP setzt danach auf Propaganda statt Gewalt.'
+  }
+];
+
+const LINKS = [
+  'Die Freikorps bleiben bewaffnet – und morden weiter.',
+  'Die Reparationen bleiben offen – Frankreich greift zu.',
+  'Der Staat druckt immer mehr Geld – die Preise laufen davon.',
+  'Die Krise macht radikale Lösungen mehrheitsfähig.'
+];
+
+const ZEITSTRAHL = [
+  ['11. AUGUST 1919', 'Weimarer Verfassung'],
+  ['13. MÄRZ 1920', 'Kapp-Putsch'],
+  ['26. AUGUST 1921', 'Mord an Erzberger'],
+  ['24. JUNI 1922', 'Mord an Rathenau'],
+  ['11. JANUAR 1923', 'Ruhrbesetzung'],
+  ['8./9. NOV. 1923', 'Hitlerputsch']
+];
+
+/* ------------------------------------------------------------------ Seite 1 */
+function pageOne(doc, imgs) {
+  const log = [];
+  doc.rect(0, 0, W, H).fill(C.paper);
+  doc.rect(0, 0, W, 6).fill(C.red);
+
+  doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.red)
+    .text('WEIMARER REPUBLIK · KRISENJAHRE', M, 16, { characterSpacing: 1, lineBreak: false });
+  doc.font('Helvetica').fontSize(6.6).fillColor(C.muted)
+    .text('GESCHICHTE · PLAKAT · 2026', 0, 16, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
+  hair(doc, M, W - M, 29, C.line, 0.6);
+
+  /* Kopf */
+  doc.font('Times-Bold').fontSize(39).fillColor(C.ink)
+    .text('Krisenjahre ', M, 34, { lineBreak: false, continued: true });
+  doc.fillColor(C.red).text('1919–1923', { lineBreak: false });
+  hair(doc, M, W - M, 86, C.ink, 0.9);
+
+  doc.font('Helvetica').fontSize(8.4).fillColor(C.muted)
+    .text('Fünf Krisen brachten die junge Republik an den Rand – jede mit Ursachen, Verlauf und Folgen. '
+      + 'Die Reihenfolge folgt der Chronologie, die roten Pfeile zeigen, wie eine Krise die nächste vorbereitet.',
+      M, 92, { width: 455, lineGap: 1.8 });
+
+  /* Zeitstrahl */
+  const ty = 132;
+  const colW = CW / ZEITSTRAHL.length;
+  hair(doc, M, W - M, ty, C.ink, 0.8);
+  for (let i = 0; i < ZEITSTRAHL.length - 1; i++) {
+    arrowRight(doc, M + (i + 1) * colW - 11, ty, 7, C.red, 0.7);
+  }
+  ZEITSTRAHL.forEach(function (item, i) {
+    const cx = M + i * colW + colW / 2;
+    doc.save();
+    doc.translate(cx, ty);
+    doc.rotate(45);
+    doc.rect(-2.1, -2.1, 4.2, 4.2).fill(C.red);
+    doc.restore();
+    doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red)
+      .text(item[0], cx - colW / 2 + 3, ty - 12, { width: colW - 6, align: 'center', characterSpacing: 0.4 });
+    doc.font('Helvetica').fontSize(6.7).fillColor(C.ink)
+      .text(item[1], cx - colW / 2 + 3, ty + 6, { width: colW - 6, align: 'center' });
+  });
+
+  /* Matrix */
+  let y = 166;
+  hair(doc, M, W - M, y, C.line, 0.5);
+  y += 5;
+  doc.font('Helvetica-Bold').fontSize(6).fillColor(C.red)
+    .text('DIE FÜNF KRISEN', M, y, { characterSpacing: 1.3, lineBreak: false });
+  doc.font('Helvetica').fontSize(5.4).fillColor(C.muted)
+    .text('PFEILE = WIE EINE KRISE DIE NÄCHSTE VORBEREITET', 0, y + 0.4,
+      { width: W - M, align: 'right', characterSpacing: 0.8, lineBreak: false });
+  y += 12;
+
+  const gap = 8, cw = 132;
+  const xU = M + 104, xV = xU + cw + gap, xF = xV + cw + gap;
+  const xPhoto = M, wPhoto = 96, hPhoto = 46;
+  const xText = xU, wText = xF + cw - xU;
+
+  doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red);
+  doc.text('KRISE', xPhoto, y, { characterSpacing: 0.9, lineBreak: false });
+  doc.text('URSACHEN', xU, y, { characterSpacing: 0.9, lineBreak: false });
+  doc.text('VERLAUF', xV, y, { characterSpacing: 0.9, lineBreak: false });
+  doc.text('FOLGEN', xF, y, { characterSpacing: 0.9, lineBreak: false });
+  y += 8;
+  hair(doc, M, W - M, y - 1, C.ink, 0.7);
+  y += 4;
+
+  const angles = [-0.7, 0.6, -0.5, 0.8, -0.6];
+  const rowTops = [];
+
+  KRISEN.forEach(function (c, idx) {
+    rowTops.push(y);
+    const b = BILDER[c.img];
+    photoPlate(doc, imgs[c.img], xPhoto, y, wPhoto, hPhoto, angles[idx], b && b.kind === 'ARCHIV' ? 'ARCHIV' : 'KI', b ? b.anchor : 0.5);
+    doc.font('Times-Bold').fontSize(11.2).fillColor(C.ink)
+      .text(c.t, xPhoto, y + hPhoto + 4, { width: wPhoto });
+    const nameH = doc.heightOfString(c.t, { width: wPhoto });
+    const dateStr = c.n + ' · ' + c.d;
+    doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red)
+      .text(dateStr, xPhoto, y + hPhoto + 4 + nameH + 1.5, { width: wPhoto, characterSpacing: 0.3 });
+    const dateH = doc.heightOfString(dateStr, { width: wPhoto, characterSpacing: 0.3 });
+
+    const parts = [['URSACHEN', c.u, xU], ['VERLAUF', c.v, xV], ['FOLGEN', c.f, xF]];
+    let maxH = 0;
+    parts.forEach(function (p) {
+      doc.font('Helvetica').fontSize(7.1).fillColor(C.ink);
+      const h = doc.heightOfString(p[1], { width: cw, lineGap: 1.2 });
+      doc.text(p[1], p[2], y, { width: cw, lineGap: 1.2 });
+      if (h > maxH) maxH = h;
+    });
+
+    arrowRight(doc, xText, y + maxH + 7.4, 9, C.red, 0.6);
+    doc.font('Times-Italic').fontSize(7.4).fillColor(C.red)
+      .text(c.kern, xText + 13, y + maxH + 4, { width: wText - 13, lineGap: 0.8 });
+    const kernH = doc.heightOfString(c.kern, { width: wText - 13, lineGap: 0.8 });
+
+    const textH = maxH + 4 + kernH;
+    const leftH = hPhoto + 4 + nameH + 1.5 + dateH;
+    const rowH = Math.max(leftH, textH) + 10;
+    log.push('ROW' + c.n + ' textH=' + Math.round(textH) + ' leftH=' + Math.round(leftH) + ' rowH=' + Math.round(rowH));
+    y += rowH;
+
+    if (idx < LINKS.length) {
+      doc.save();
+      doc.font('Helvetica-Oblique').fontSize(6.3).fillColor(C.red)
+        .text(LINKS[idx], xText, y - 6, { width: wText, lineBreak: false });
+      doc.restore();
+      y += 11;
+    }
+  });
+
+  const matrixBottom = y;
+  hair(doc, M, W - M, matrixBottom - 2, C.ink, 0.7);
+
+  /* Zahlenband */
+  let by = matrixBottom + 10;
+  tornBand(doc, M, by, CW, 15, 4711, C.band, 'DER ABSTURZ IN ZAHLEN', 'LOGARITHMISCHE SKALA · ALLE WERTE BELEGT');
+  by += 24;
+  const numTop = by;
+
+  const tX = M, tW = 330;
+  const cDate = 62, cBrot = 128, cDollar = tW - cDate - cBrot;
+  const xBrot = tX + cDate, xDollar = tX + cDate + cBrot;
+  doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red);
+  doc.text('DATUM (BERLIN)', tX, by, { characterSpacing: 0.7, lineBreak: false });
+  doc.text('BROT', xBrot, by, { characterSpacing: 0.7, lineBreak: false });
+  doc.text('1 US-DOLLAR', xDollar, by, { characterSpacing: 0.7, lineBreak: false });
+  by += 9;
+  hair(doc, tX, tX + tW, by - 2, C.line, 0.6);
+
+  const MIN = 0.8, MAX = 4.2e12;
+  const LOGMIN = Math.log10(MIN), LOGMAX = Math.log10(MAX);
+  function barWidth(v, w) {
+    return Math.max(1.4, w * (Math.log10(v) - LOGMIN) / (LOGMAX - LOGMIN));
+  }
+  const rows = [
+    ['Januar 1919', '0,80 Mark', 0.8, '–', 0],
+    ['Januar 1923', '250 Mark', 250, '18.000 Mark', 18000],
+    ['20. Nov. 1923', '201 Mrd. Mark', 201e9, '4,2 Bio. Mark', 4.2e12]
+  ];
+  rows.forEach(function (r) {
+    doc.rect(xBrot + 60, by + 1.1, 58, 3.4).fill('#DCD0B6');
+    doc.rect(xDollar + 60, by + 1.1, cDollar - 62, 3.4).fill('#DCD0B6');
+    doc.font('Helvetica').fontSize(6.6).fillColor(C.ink).text(r[0], tX, by, { width: cDate, lineBreak: false });
+    doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.ink).text(r[1], xBrot, by, { width: 58, lineBreak: false });
+    doc.rect(xBrot + 60, by + 1.1, barWidth(r[2], 58), 3.4).fill(C.red);
+    if (r[4]) {
+      doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.ink).text(r[3], xDollar, by, { width: 58, lineBreak: false });
+      doc.rect(xDollar + 60, by + 1.1, barWidth(r[4], cDollar - 62), 3.4).fill(C.ink);
+    } else {
+      doc.font('Helvetica').fontSize(6.6).fillColor(C.muted).text(r[3], xDollar, by, { width: 58, lineBreak: false });
+    }
+    by += 11;
+    hair(doc, tX, tX + tW, by - 3, C.soft, 0.4);
+  });
+  doc.font('Helvetica').fontSize(5.1).fillColor(C.muted)
+    .text('Preise: Deutscher Bundestag, „Hyperinflation 1923“ · Kurs: Bundesarchiv/LeMO. Balkenlänge = Zehnerpotenzen, nicht der Betrag.', tX, by, { width: tW, lineGap: 0.8 });
+
+  /* Gewalt-Balken */
+  const gX = M + 348, gW = CW - 348;
+  doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red)
+    .text('POLITISCHE MORDE 1919–1922', gX, numTop, { characterSpacing: 0.7, lineBreak: false });
+  const gTop = numTop + 10;
+  const barMax = gW - 56;
+  doc.font('Helvetica').fontSize(6.2).fillColor(C.ink).text('rechts', gX, gTop - 1, { width: 30, lineBreak: false });
+  doc.rect(gX + 30, gTop, barMax * 0.98, 4.6).fill(C.red);
+  doc.font('Helvetica-Bold').fontSize(6.4).fillColor(C.ink)
+    .text('354', gX + 30 + barMax * 0.98 + 4, gTop - 1.4, { lineBreak: false });
+  doc.font('Helvetica').fontSize(6.2).fillColor(C.ink).text('links', gX, gTop + 10, { width: 30, lineBreak: false });
+  doc.rect(gX + 30, gTop + 11, Math.max(2, barMax * 0.98 * 22 / 354), 4.6).fill(C.muted);
+  doc.font('Helvetica-Bold').fontSize(6.4).fillColor(C.ink)
+    .text('22', gX + 30 + Math.max(2, barMax * 0.98 * 22 / 354) + 4, gTop + 9.6, { lineBreak: false });
+  doc.font('Helvetica').fontSize(5.6).fillColor(C.muted)
+    .text('E. J. Gumbel zählte für 1919–1922 354 Morde von rechts und 22 von links. Die meisten Täter blieben straffrei.', gX, gTop + 21, { width: gW, lineGap: 0.9 });
+
+  const bandBottom = Math.max(by + 10, gTop + 34);
+  doc.font('Times-Italic').fontSize(9.4).fillColor(C.ink)
+    .text('Vier Jahre Krise – die Republik steht noch, aber sie hat zwei Minister und das Vertrauen der Sparer verloren.',
+      M, bandBottom + 6, { width: CW, lineGap: 1 });
+
+  /* Fuß */
+  const footY = H - 52;
+  hair(doc, M, W - M, footY - 6, C.line, 0.5);
+  doc.font('Helvetica').fontSize(5.2).fillColor(C.muted)
+    .text('Quellen: Deutscher Bundestag, „Hyperinflation 1923“ · Deutsches Historisches Museum, LeMO · E. J. Gumbel, „Vier Jahre politischer Mord“ (1922) · Bundesarchiv, Akten der Reichskanzlei. Alle Links: krisenjahre-1919-1923.onrender.com',
+      M, footY, { width: 318, lineGap: 1.1 });
+  doc.font('Helvetica').fontSize(5.2).fillColor(C.muted)
+    .text('Bilder: Bundesarchiv, CC BY-SA 3.0 DE – Nachweis auf Seite 2.', 0, footY, { width: W - M, align: 'right', lineGap: 1.1 });
+
+  const contentBottom = bandBottom + 20;
+  console.log('PAGE1_MATRIX_BOTTOM=' + Math.round(matrixBottom));
+  console.log('PAGE1_BAND_BOTTOM=' + Math.round(bandBottom));
+  console.log('PAGE1_CONTENT_BOTTOM=' + Math.round(contentBottom));
+  console.log('PAGE1_FOOT_TOP=' + Math.round(footY - 6));
+  console.log('PAGE1_CHECK_FIT=' + (contentBottom < footY - 10 ? 'OK' : 'TIGHT'));
+  console.log(log.join('\n'));
+}
+
+/* ------------------------------------------------------------------ Seite 2 */
+function drawClipping(doc, buf, x, y, w, h, deg, seed, meta, opt) {
+  opt = opt || {};
+  const padt = opt.padTop === undefined ? 9 : opt.padTop;
+  const padx = 9;
+  const iw = w - 2 * padx;
+  const ih = opt.photoH || 100;
+  const rnd = mulberry32(seed + 7);
+  const pts = tornPath(w, h, seed);
 
   doc.save();
   doc.translate(x, y);
   doc.rotate(deg);
 
+  // Schatten in drei Stufen
   doc.save();
-  doc.translate(2.4, 3.4);
+  doc.translate(2.0, 3.0);
   tracePath(doc, pts);
-  doc.fillOpacity(0.13);
-  doc.fill('#241E17');
+  doc.fillOpacity(0.14).fill('#241E17');
+  doc.restore();
+  doc.save();
+  doc.translate(3.6, 5.4);
+  tracePath(doc, pts);
+  doc.fillOpacity(0.08).fill('#241E17');
   doc.restore();
 
+  // Papier
   tracePath(doc, pts);
-  doc.fill(C.paper);
+  doc.fill(C.paper2);
+
+  // Deckelkante: leicht dunkler Saum, damit der Riss sichtbar wird
+  tracePath(doc, pts);
+  doc.save();
+  doc.fillOpacity(0.55).lineWidth(0.8).strokeColor('#C6B596').stroke();
+  doc.restore();
 
   doc.save();
   tracePath(doc, pts);
   doc.clip();
 
-  doc.rect(ix, iy, iw, ih).fill('#DFD3B9');
-  if (buf) drawCover(doc, buf, ix, iy, iw, ih);
+  // feine Faser-Kante innen
+  tracePath(doc, pts);
+  doc.lineWidth(1.2).strokeColor('#EFE4CC').stroke();
 
-  doc.save();
-  doc.fillOpacity(0.07);
-  doc.rect(ix, iy, iw, ih).fill(C.paper);
-  doc.restore();
-  edgeFade(doc, ix, iy, iw, ih, C.paper);
+  // Bild
+  doc.rect(padx, padt, iw, ih).fill(C.imgBg);
+  if (buf) drawCover(doc, buf, padx, padt, iw, ih);
+  else missingFrame(doc, padx, padt, iw, ih);
+  doc.rect(padx, padt, iw, ih).lineWidth(0.4).strokeColor('#8F8267').stroke();
+  doc.rect(padx - 1.6, padt - 1.6, iw + 3.2, ih + 3.2).lineWidth(0.5).strokeColor('#D9CBB0').stroke();
 
-  doc.moveTo(9, 137).lineTo(w - 9, 137).lineWidth(0.5).strokeColor(C.line).stroke();
-  doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red)
-    .text('NR. ' + meta.n + ' · ' + meta.d, 9, 141, { width: w - 52, characterSpacing: 0.5, lineBreak: false });
-  doc.font('Helvetica').fontSize(5).fillColor(C.muted)
-    .text('KI · 2026', 0, 141, { width: w - 9, align: 'right', lineBreak: false });
-  doc.font('Times-Bold').fontSize(11.5).fillColor(C.ink)
-    .text(meta.t, 9, 147, { width: w - 18, lineBreak: false });
-  doc.font('Helvetica').fontSize(6.4).fillColor(C.ink)
-    .text(meta.c, 9, 161, { width: w - 18, lineGap: 0.8, height: 21 });
+  // Stempel
+  const stampTxt = meta.kind === 'KI' ? 'KI-BILD' : 'ARCHIV';
+  doc.font('Helvetica-Bold').fontSize(5.2).fillColor('#FFFFFF');
+  const sw = doc.widthOfString(stampTxt) + 10;
+  const sx = padx + iw - sw - 4;
+  doc.rect(sx, padt + 4, sw, 9.5).fillOpacity(0.9).fill(meta.kind === 'KI' ? C.red : C.band);
+  doc.fillOpacity(1).text(stampTxt, sx, padt + 6, { width: sw, align: 'center', characterSpacing: 0.8, lineBreak: false });
+
+  // Textteil
+  let ty = padt + ih + 9;
+  doc.font('Helvetica-Bold').fontSize(5.2).fillColor(C.red)
+    .text('NR. ' + meta.n + ' · ' + meta.d, padx + 3, ty, { characterSpacing: 0.6, lineBreak: false });
+  ty += 7.5;
+  doc.font('Times-Bold').fontSize(meta.big ? 14 : 12).fillColor(C.ink)
+    .text(meta.t, padx + 3, ty, { width: iw - 6, lineBreak: false });
+  ty += meta.big ? 16 : 14;
+  doc.font('Helvetica').fontSize(meta.big ? 6.8 : 6.4).fillColor(C.muted)
+    .text(meta.c, padx + 3, ty, { width: iw - 6, lineGap: 1 });
+  ty += doc.heightOfString(meta.c, { width: iw - 6, lineGap: 1 }) + 4;
+  doc.font('Helvetica').fontSize(4.8).fillColor(C.muted)
+    .text(meta.credit, padx + 3, ty, { width: iw - 6, lineBreak: false });
+
+  // Papierfasern an der Reißkante
+  for (let i = 0; i < 14; i++) {
+    const p = pts[Math.floor(rnd() * pts.length)];
+    const a = rnd() * Math.PI * 2;
+    const l = 1 + rnd() * 2.4;
+    doc.moveTo(p[0], p[1]).lineTo(p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l)
+      .lineWidth(0.5).strokeColor('#FBF6EA').stroke();
+  }
 
   doc.restore();
   doc.restore();
@@ -268,68 +583,103 @@ function pageTwo(doc, imgs) {
   doc.rect(0, 0, W, 6).fill(C.red);
 
   doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.red)
-    .text('FORTSETZUNG VON SEITE 1', M, 18, { characterSpacing: 1, lineBreak: false });
+    .text('FORTSETZUNG VON SEITE 1', M, 16, { characterSpacing: 1, lineBreak: false });
   doc.font('Helvetica').fontSize(6.6).fillColor(C.muted)
-    .text('DIE KRISEN IM BILD · 1919–1923', 0, 18, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
-  doc.moveTo(M, 31).lineTo(W - M, 31).lineWidth(0.6).strokeColor(C.line).stroke();
+    .text('DIE KRISEN IM BILD · 1919–1923', 0, 16, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
+  hair(doc, M, W - M, 29, C.line, 0.6);
 
-  doc.font('Times-Bold').fontSize(29).fillColor(C.ink).text('Die Krisen im Bild', M, 42, { lineBreak: false });
+  doc.font('Times-Bold').fontSize(30).fillColor(C.ink).text('Die Krisen im Bild', M, 38, { lineBreak: false });
   doc.font('Helvetica').fontSize(7.6).fillColor(C.muted)
-    .text('Fünf Ausschnitte, wie aus einer Zeitung gerissen – KI-Illustrationen im Stil der 1920er, keine historischen Fotografien.', M, 80, { width: 470, lineGap: 1.4 });
-  doc.moveTo(M, 96).lineTo(W - M, 96).lineWidth(0.8).strokeColor(C.ink).stroke();
+    .text('Vier Archivfotos aus dem Bundesarchiv und eine KI-Illustration – als Zeitungsausschnitte aufs Papier gelegt. '
+      + 'Was diese Bilder zeigen und was nicht, steht im Kasten unten.', M, 76, { width: 470, lineGap: 1.6 });
+  hair(doc, M, W - M, 100, C.ink, 0.9);
 
-  const cw = 236, ch = 184, gapX = 45, pitch = 200, gridTop = 104;
-  const angles = [-0.9, 1.0, 0.7, -0.8, 1.1];
+  const clippings = [
+    { n: '01', t: 'Kapp-Putsch', d: 'MÄRZ 1920', img: 'kapp', kind: 'ARCHIV',
+      c: 'Panzerwagen der Putschisten in Berlin, März 1920.',
+      credit: 'Bundesarchiv, Bild 146-1972-033-17 (Otto Haeckel)' },
+    { n: '02', t: 'Politische Morde', d: '1919–1922', img: 'kiMorde', kind: 'KI',
+      c: 'Rekonstruktion: ein Attentat auf einen Politiker der Republik.',
+      credit: 'KI-Illustration (Freebuff, 2026)' },
+    { n: '03', t: 'Ruhrbesetzung', d: 'AB 1923', img: 'ruhr', kind: 'ARCHIV',
+      c: 'Französische Besatzungssoldaten im Ruhrgebiet, 1923.',
+      credit: 'Bundesarchiv, Bild 183-R09876' },
+    { n: '04', t: 'Hyperinflation', d: '1923', img: 'geld', kind: 'ARCHIV',
+      c: 'Tapezieren mit Geldscheinen: Die Mark ist kein Zahlungsmittel mehr.',
+      credit: 'Bundesarchiv, Bild 102-00104 (Georg Pahl)' }
+  ];
+
+  const cw = 236, ch = 178, gapX = 45, pitch = 194, gridTop = 116;
+  const angles = [-1.1, 0.9, 0.7, -1.2];
   let maxBottom = 0, maxRight = 0;
 
-  IMAGES.forEach(function (meta, i) {
+  clippings.forEach(function (meta, i) {
     const col = i % 2, row = Math.floor(i / 2);
     const bx = M + col * (cw + gapX);
     const by = gridTop + row * pitch;
-    drawClipping(doc, imgs[i], bx, by, cw, ch, angles[i], 1000 + i * 137, meta);
-    const b = rotatedBounds(bx, by, cw, ch, angles[i]);
-    if (b.bottom > maxBottom) maxBottom = b.bottom;
-    if (b.right > maxRight) maxRight = b.right;
-    console.log('PAGE2_CLIP' + meta.n + '_TOP=' + Math.round(b.top) + ' BOTTOM=' + Math.round(b.bottom) +
-      ' LEFT=' + Math.round(b.left) + ' RIGHT=' + Math.round(b.right));
+    drawClipping(doc, imgs[meta.img], bx, by, cw, ch, angles[i], 1000 + i * 137, meta);
+    const a = Math.abs(angles[i]) * Math.PI / 180;
+    const hw = (cw / 2) * Math.cos(a) + (ch / 2) * Math.sin(a);
+    const hh = (cw / 2) * Math.sin(a) + (ch / 2) * Math.cos(a);
+    const cx = bx + cw / 2, cy = by + ch / 2;
+    if (cy - hh < 100) console.log('PAGE2_WARN_TOP_' + meta.n + '=' + Math.round(cy - hh));
+    if (cy + hh > maxBottom) maxBottom = cy + hh;
+    if (cx + hw > maxRight) maxRight = cx + hw;
   });
 
-  const rows = Math.ceil(IMAGES.length / 2);
-  const gridBottom = gridTop + (rows - 1) * pitch + ch;
-  const boxY = gridBottom + 20;
-  const boxH = 54;
+  // Breiter Ausschnitt: Hitlerputsch
+  const wideY = gridTop + 2 * pitch - 8;
+  const wideH = 170;
+  const wideMeta = {
+    n: '05', t: 'Hitlerputsch', d: '8./9. NOVEMBER 1923', img: 'putsch', kind: 'ARCHIV', big: true,
+    c: 'Odeonsplatz in München: Nach dem Zusammenstoß am 9. November 1923. Die gedruckte Zeile im Bild gehört zum historischen Abdruck.',
+    credit: 'Bundesarchiv, Bild 119-1426'
+  };
+  drawClipping(doc, imgs.putsch, M, wideY, CW, wideH, -0.5, 2777, wideMeta, { photoH: 88, padTop: 8 });
+  maxBottom = Math.max(maxBottom, wideY + wideH + 3);
 
-  doc.rect(M, boxY, W - 2 * M, boxH).fill('#E8DFCB');
+  const boxY = maxBottom + 16;
+  const boxH = 58;
+  doc.rect(M, boxY, CW, boxH).fill(C.tint);
   doc.rect(M, boxY, 3, boxH).fill(C.red);
-  doc.font('Helvetica-Bold').fontSize(6).fillColor(C.red)
-    .text('HINWEIS ZUR QUELLENKRITIK', M + 12, boxY + 8, { characterSpacing: 1, lineBreak: false });
-  doc.font('Helvetica').fontSize(7).fillColor(C.ink)
-    .text('Die Ausschnitte sind nach Zeitungsart gesetzt, aber keine Zeitungsausschnitte: Die Bilder wurden mit KI erzeugt und zeigen mögliche Szenen, keine dokumentierten Ereignisse. Für den Vortrag zählen die belegten Fakten von Seite 1.', M + 12, boxY + 18, { width: W - 2 * M - 26, lineGap: 1.1 });
+  doc.font('Helvetica-Bold').fontSize(5.9).fillColor(C.red)
+    .text('HINWEIS ZUR QUELLENKRITIK', M + 12, boxY + 8, { characterSpacing: 1.1, lineBreak: false });
+  doc.font('Helvetica').fontSize(6.8).fillColor(C.ink)
+    .text('Die Archivfotos sind zeitgenössische Aufnahmen, aber Ausschnitte ohne Zusammenhang: Wer, wo, wann – das steht nur in der Bildunterschrift. '
+      + 'Die KI-Illustration ist eine Rekonstruktion und kein Beweis. Beim fünften Ausschnitt gehört die eingedruckte Bildzeile zum historischen Abdruck der 1930er-Jahre. Für den Vortrag zählen die belegten Fakten von Seite 1.',
+      M + 12, boxY + 18, { width: CW - 26, lineGap: 1.2 });
 
-  const footerTop = H - 40;
-  doc.font('Helvetica').fontSize(5.6).fillColor(C.muted)
-    .text('Bildnachweis: alle fünf Abbildungen KI-generiert (Freebuff, 8. Dezember 2026). Fakten und Quellen: Seite 1 sowie krisenjahre-1919-1923.onrender.com', M, footerTop, { width: 450, lineGap: 1 });
-  doc.font('Helvetica-Bold').fontSize(5.6).fillColor(C.muted)
-    .text('SEITE 2 · BILDER', 0, footerTop, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
+  const footY = H - 46;
+  hair(doc, M, W - M, footY - 6, C.line, 0.5);
+  doc.font('Helvetica').fontSize(5.1).fillColor(C.muted)
+    .text('Bildnachweis: Bundesarchiv, Bild 146-1972-033-17 (Otto Haeckel) · Bild 183-R09876 · Bild 102-00104 (Georg Pahl) · Bild 119-1426 – alle CC BY-SA 3.0 DE (creativecommons.org/licenses/by-sa/3.0/de/), beschnitten und als Ausschnitte montiert. KI-Illustration: Freebuff, 8. Dezember 2026.',
+      M, footY, { width: 430, lineGap: 1.1 });
+  doc.font('Helvetica-Bold').fontSize(5.1).fillColor(C.muted)
+    .text('SEITE 2 · BILDER', 0, footY, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
 
   console.log('PAGE2_CLIP_MAX_BOTTOM=' + Math.round(maxBottom));
   console.log('PAGE2_CLIP_MAX_RIGHT=' + Math.round(maxRight));
-  console.log('PAGE2_GRID_BOTTOM=' + Math.round(gridBottom));
-  console.log('PAGE2_BOX_TOP=' + Math.round(boxY));
-  console.log('PAGE2_BOX_BOTTOM=' + Math.round(boxY + boxH));
-  console.log('PAGE2_FOOTER_TOP=' + Math.round(footerTop));
-  console.log('PAGE2_GAP_CLIP_TO_BOX=' + Math.round(boxY - maxBottom));
-  console.log('PAGE2_GAP_BOX_TO_FOOTER=' + Math.round(footerTop - (boxY + boxH)));
-  console.log('PAGE2_CHECK_CLIP_BOX=' + (maxBottom < boxY ? 'OK' : 'OVERLAP'));
-  console.log('PAGE2_CHECK_BOX_FOOTER=' + (boxY + boxH < footerTop ? 'OK' : 'OVERLAP'));
+  console.log('PAGE2_WIDE_TOP=' + Math.round(wideY) + ' BOTTOM=' + Math.round(wideY + wideH));
+  console.log('PAGE2_BOX_TOP=' + Math.round(boxY) + ' BOTTOM=' + Math.round(boxY + boxH));
+  console.log('PAGE2_FOOT_TOP=' + Math.round(footY - 6));
+  console.log('PAGE2_CHECK_BOX_FOOTER=' + (boxY + boxH < footY - 6 ? 'OK' : 'OVERLAP'));
   console.log('PAGE2_CHECK_RIGHT_MARGIN=' + (maxRight <= W - M + 2 ? 'OK' : 'OVERFLOW'));
+  console.log('PAGE2_CHECK_GAP=' + Math.round(footY - 6 - (boxY + boxH)));
 }
 
+/* --------------------------------------------------------------------- Main */
 async function main() {
   const imgs = await loadImages();
-  const doc = new PDFDocument({ size: 'A4', margin: 0, bufferPages: true, info: { Title: 'Krisenjahre 1919–1923', Author: 'Geschichte · Schulprojekt', Subject: 'Plakat: Ursachen, Verlauf und Folgen der Krisenjahre' } });
+  const doc = new PDFDocument({
+    size: 'A4', margin: 0, bufferPages: true,
+    info: {
+      Title: 'Krisenjahre 1919–1923 – Plakat',
+      Author: 'Geschichte · Schulprojekt',
+      Subject: 'Ursachen, Verlauf und Folgen der Krisenjahre der Weimarer Republik'
+    }
+  });
   doc.pipe(fs.createWriteStream('plakat.pdf'));
-  pageOne(doc);
+  pageOne(doc, imgs);
   pageTwo(doc, imgs);
   const range = doc.bufferedPageRange();
   console.log('PDF_PAGES=' + range.count);
