@@ -148,7 +148,18 @@ function pageOne(doc) {
   doc.font('Helvetica-Bold').fontSize(5.6).fillColor(C.muted)
     .text('BILDER: SEITE 2', 0, H - 40, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
 
-  console.log('PLAKAT_CONTENT_BOTTOM=' + Math.round(y));
+  console.log('PAGE1_CONTENT_BOTTOM=' + Math.round(y));
+}
+
+function drawCover(doc, buf, x, y, w, h) {
+  const img = doc.openImage(buf);
+  const s = Math.max(w / img.width, h / img.height);
+  const dw = img.width * s;
+  const dh = img.height * s;
+  doc.save();
+  doc.rect(x, y, w, h).clip();
+  doc.image(buf, x + (w - dw) / 2, y + (h - dh) / 2, { width: dw, height: dh });
+  doc.restore();
 }
 
 function pageTwo(doc, imgs) {
@@ -162,46 +173,60 @@ function pageTwo(doc, imgs) {
     .text('GESCHICHTE · PLAKAT', 0, 18, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
   doc.moveTo(M, 31).lineTo(W - M, 31).lineWidth(0.6).strokeColor(C.line).stroke();
 
-  doc.font('Times-Bold').fontSize(30).fillColor(C.ink).text('Die Krisen im Bild', M, 46, { lineBreak: false });
-  doc.font('Helvetica').fontSize(8).fillColor(C.muted)
-    .text('Fünf Szenen zur Veranschaulichung – KI-Illustrationen im Stil der 1920er, keine historischen Fotografien.', M, 82, { width: 470, lineGap: 1.5 });
+  doc.font('Times-Bold').fontSize(29).fillColor(C.ink).text('Die Krisen im Bild', M, 42, { lineBreak: false });
+  doc.font('Helvetica').fontSize(7.8).fillColor(C.muted)
+    .text('Fünf Szenen zur Veranschaulichung – KI-Illustrationen im Stil der 1920er, keine historischen Fotografien.', M, 82, { width: 470, lineGap: 1.4 });
 
-  const colW2 = 250, imgH = 167, gapX = 27, gapY = 18;
-  const x1 = M, x2 = M + colW2 + gapX;
-  let y = 108;
+  const colW = 250, imgH = 150, gapX = 27, captionH = 42, gapY = 6;
+  const gridTop = 108;
+  const pitch = imgH + captionH + gapY;
 
   IMAGES.forEach(function (meta, i) {
     const col = i % 2;
     const row = Math.floor(i / 2);
-    const bx = col === 0 ? x1 : x2;
-    const by = y + row * (imgH + 62 + gapY);
+    const bx = M + col * (colW + gapX);
+    const by = gridTop + row * pitch;
 
-    doc.rect(bx, by, colW2, imgH).lineWidth(0.4).strokeColor(C.line).stroke();
+    doc.rect(bx, by, colW, imgH).lineWidth(0.4).strokeColor(C.line).stroke();
     if (imgs[i]) {
-      doc.image(imgs[i], bx + 0.5, by + 0.5, { width: colW2 - 1, height: imgH - 1, fit: [colW2 - 1, imgH - 1], align: 'center', valign: 'center' });
+      drawCover(doc, imgs[i], bx + 0.5, by + 0.5, colW - 1, imgH - 1);
     } else {
-      doc.font('Helvetica').fontSize(7).fillColor(C.muted).text('Abbildung nicht verfügbar', bx + 8, by + imgH / 2 - 4, { width: colW2 - 16, align: 'center' });
+      doc.font('Helvetica').fontSize(7).fillColor(C.muted)
+        .text('Abbildung nicht verfügbar', bx + 8, by + imgH / 2 - 4, { width: colW - 16, align: 'center' });
     }
     doc.font('Helvetica-Bold').fontSize(6.2).fillColor(C.red)
-      .text(meta.n + ' · ' + meta.t.toUpperCase(), bx, by + imgH + 7, { width: colW2, characterSpacing: 0.5, lineBreak: false });
-    doc.font('Helvetica').fontSize(7.6).fillColor(C.ink)
-      .text(meta.c, bx, by + imgH + 17, { width: colW2 - 4, lineGap: 1 });
-    doc.font('Helvetica').fontSize(5.6).fillColor(C.muted)
-      .text('KI-Illustration · Freebuff, 8.12.2026', bx, by + imgH + 44, { width: colW2, lineBreak: false });
+      .text(meta.n + ' · ' + meta.t.toUpperCase(), bx, by + imgH + 6, { width: colW, characterSpacing: 0.5, lineBreak: false });
+    doc.font('Helvetica').fontSize(7.4).fillColor(C.ink)
+      .text(meta.c, bx, by + imgH + 15, { width: colW - 4, lineGap: 0.8 });
+    doc.font('Helvetica').fontSize(5.5).fillColor(C.muted)
+      .text('KI-Illustration · Freebuff, 8.12.2026', bx, by + imgH + 33, { width: colW, lineBreak: false });
+
+    console.log('PAGE2_IMG' + meta.n + '_TOP=' + Math.round(by) + ' BOTTOM=' + Math.round(by + imgH + 39));
   });
 
-  const boxY = y + 2 * (imgH + 62 + gapY);
-  doc.rect(M, boxY, W - 2 * M, 74).fill('#EAE1CD');
-  doc.rect(M, boxY, 3, 74).fill(C.red);
-  doc.font('Helvetica-Bold').fontSize(6.4).fillColor(C.red)
-    .text('HINWEIS ZUR QUELLENKRITIK', M + 12, boxY + 12, { characterSpacing: 1, lineBreak: false });
-  doc.font('Helvetica').fontSize(7.6).fillColor(C.ink)
-    .text('Die Bilder sind keine Quellen: Sie wurden mit KI erzeugt und zeigen mögliche Szenen, keine dokumentierten Ereignisse. Für den Vortrag zählen die belegten Fakten von Seite 1 – Texte, Zahlen und Quellen.', M + 12, boxY + 22, { width: W - 2 * M - 28, lineGap: 1.4 });
+  const rows = Math.ceil(IMAGES.length / 2);
+  const gridBottom = gridTop + (rows - 1) * pitch + imgH + 39;
+  const boxY = gridBottom + 16;
+  const boxH = 62;
 
+  doc.rect(M, boxY, W - 2 * M, boxH).fill('#EAE1CD');
+  doc.rect(M, boxY, 3, boxH).fill(C.red);
+  doc.font('Helvetica-Bold').fontSize(6.2).fillColor(C.red)
+    .text('HINWEIS ZUR QUELLENKRITIK', M + 12, boxY + 9, { characterSpacing: 1, lineBreak: false });
+  doc.font('Helvetica').fontSize(7.2).fillColor(C.ink)
+    .text('Die Bilder sind keine Quellen: Sie wurden mit KI erzeugt und zeigen mögliche Szenen, keine dokumentierten Ereignisse. Für den Vortrag zählen die belegten Fakten von Seite 1 – Texte, Zahlen und Quellen.', M + 12, boxY + 19, { width: W - 2 * M - 26, lineGap: 1.2 });
+
+  const footerTop = H - 40;
   doc.font('Helvetica').fontSize(5.6).fillColor(C.muted)
-    .text('Bildnachweis: alle fünf Abbildungen KI-generiert (Freebuff, 8. Dezember 2026). Fakten und Quellen: Seite 1 sowie krisenjahre-1919-1923.onrender.com', M, H - 40, { width: 470, lineGap: 1 });
+    .text('Bildnachweis: alle fünf Abbildungen KI-generiert (Freebuff, 8. Dezember 2026). Fakten und Quellen: Seite 1 sowie krisenjahre-1919-1923.onrender.com', M, footerTop, { width: 450, lineGap: 1 });
   doc.font('Helvetica-Bold').fontSize(5.6).fillColor(C.muted)
-    .text('SEITE 2 · BILDER', 0, H - 40, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
+    .text('SEITE 2 · BILDER', 0, footerTop, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
+
+  console.log('PAGE2_GRID_BOTTOM=' + Math.round(gridBottom));
+  console.log('PAGE2_BOX_TOP=' + Math.round(boxY));
+  console.log('PAGE2_BOX_BOTTOM=' + Math.round(boxY + boxH));
+  console.log('PAGE2_FOOTER_TOP=' + Math.round(footerTop));
+  console.log('PAGE2_GAP_BOX_TO_FOOTER=' + Math.round(footerTop - (boxY + boxH)));
 }
 
 async function main() {
