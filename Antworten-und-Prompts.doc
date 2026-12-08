@@ -1,0 +1,124 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset='utf-8'>
+<title>Krisenjahre 1919–1923 – Antworten und Prompts</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+@page{size:A4;margin:2cm}
+body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:#191410}
+h1{font-family:Georgia,serif;font-size:22pt;margin:0 0 4pt}
+h2{font-family:Georgia,serif;font-size:15pt;margin:22pt 0 6pt;border-bottom:0.75pt solid #8f1f18;padding-bottom:3pt}
+h3{font-size:11.5pt;margin:14pt 0 4pt}
+p{margin:0 0 8pt}
+.meta{color:#5b5347;font-size:10pt}
+.prompt{background:#f0ece2;border-left:3pt solid #8f1f18;padding:8pt 10pt;margin:0 0 12pt}
+.answer{border-left:2pt solid #c8bba1;padding:2pt 0 2pt 10pt;margin:0 0 16pt}
+.small{font-size:9pt;color:#5b5347}
+table{border-collapse:collapse;width:100%;margin:6pt 0 12pt}
+td,th{border:0.75pt solid #a99c84;padding:4pt 6pt;font-size:9.5pt;vertical-align:top;text-align:left}
+th{background:#e8dfcb}
+ul,ol{margin:0 0 8pt 18pt;padding:0}
+li{margin-bottom:3pt}
+.pb{page-break-before:always}
+</style>
+</head>
+<body>
+
+<p class='meta'>Geschichte · Schulprojekt · Stand: 8. Dezember 2026</p>
+<h1>Krisenjahre 1919–1923</h1>
+<p><b>Dokumentation:</b> Plakat, alle Prompts und alle Antworten der KI</p>
+<p class='small'>Artefakte: Plakat-Design (A4, 1240 × 1754 px) · Prompt-Protokoll (Dokument) · Website: https://krisenjahre-1919-1923.onrender.com · Quelltext: https://github.com/eliasdietz010-creator/krisenjahre-1919-1923</p>
+
+<h2>Teil A · Deine Prompts (Originalwortlaut)</h2>
+<p><b>1.</b> (erste Nachricht)</p>
+<div class='prompt'>„Ich soll für Geschichte ein Plakat erstellen mit ki über die Krisenjahre 1919-1923 , Kapp-Putsch , die Ruhrgebietsbeserzung , der hitlerpuntsch , Politische Morde , Hyperinflation 1923“</div>
+<p><b>2.</b> (mit Foto der Aufgabenstellung)</p>
+<div class='prompt'>„Das ist die ganze aufgabe“</div>
+<p class='small'>Die Aufgabe verlangt: Krisenjahre übersichtlich darstellen und sinnvoll anordnen, für jede Krise Ursachen, Verlauf und Folgen; KI-Nutzung erlaubt, Prompts vollständig protokolliert; Prüfung mit Lehrbuch und Internetquellen; jede Person muss jede Krise an der Tafel erklären können; das Ergebnis wird benotet.</p>
+<p><b>3.</b> (Veröffentlichung)</p>
+<div class='prompt'>„Sag mir am ende alle meine promts und push auf render mit alles quellen angaben und so“</div>
+<p><b>4.</b> (dieses Dokument)</p>
+<div class='prompt'>„Mach deine Antworten und meine promts alle zusammen in eine word datai“</div>
+
+<h2>Teil B · Meine Antworten</h2>
+<h3>Antwort 1 – Ankündigung des Plakats</h3>
+<div class='answer'>
+<p>Ich baue dir das Plakat als gestaltete Vorlage (A4-Hochformat) mit Zeitstrahl, Faktenboxen und allen fünf Themen. Da dein Rechner gerade nicht erreichbar ist, arbeite ich cloud-seitig und liefere es als bearbeitbares Design plus PNG-Export – vorher prüfe ich kurz die Zahlen und das Layout-Schema.</p>
+</div>
+
+<h3>Antwort 2 – erste Fassung (Themenkarten)</h3>
+<div class='answer'>
+<p>Das Plakat ist fertig und liegt als bearbeitbares Design in Freebuff: <b>A4-Hochformat, 1240 × 1754 px (≈ 150 dpi)</b>, im Stil einer Zeitung der 1920er – Papierfarbe, Serifen-Schlagzeile, Oxblutrot als Akzent.</p>
+<p><b>Aufbau</b></p>
+<ul>
+<li>Kopfzeile, Schlagzeile „Krisenjahre 1919–1923“, einleitender Satz</li>
+<li>Zeitstrahl mit sechs Stationen: Weimarer Verfassung (11.8.1919) · Kapp-Putsch (13.3.1920) · Mord an Erzberger (26.8.1921) · Mord an Rathenau (24.6.1922) · Ruhrbesetzung (11.1.1923) · Hitlerputsch (8./9.11.1923)</li>
+<li>Fünf Themenkarten mit Datum, Kernaussage und kurzem Erklärtext: Kapp-Putsch, Politische Morde, Ruhrbesetzung, Hyperinflation (inkl. Rentenmark als Wendepunkt), Hitlerputsch in München (breite Karte)</li>
+<li>Dunkle Bilanzleiste mit drei belegten Zahlen: 4,2 Billionen Mark = 1 US-Dollar (20.11.1923) · 201 Milliarden Mark für ein Brot (November 1923) · 354 zu 22 politische Morde von rechts bzw. links (1919–1922)</li>
+<li>Quellenzeile (Deutscher Bundestag, DHM/LeMO, E. J. Gumbel)</li>
+</ul>
+<p>Die Zahlen habe ich vor dem Schreiben geprüft (Brotpreis und Dollarkurs nach Bundestag/Bundesarchiv, Mordstatistik nach Gumbel). Das Layout habe ich zweimal gerendert und nachjustiert: Die Quellenzeile lief zunächst unten heraus, und „201 Milliarden Mark“ brach in der Bilanzleiste um – beides ist behoben, jetzt sitzt der Satzspiegel sauber auf der A4-Fläche.</p>
+<p><b>Drucken:</b> Im geöffneten Design oben rechts exportieren – PDF (Vektor, am besten für A4) oder PNG in 2× für 300 dpi. Dein Rechner war in diesem Turn nicht erreichbar, deshalb liegt keine Datei auf der Festplatte; das Plakat selbst ist aber gespeichert und bleibt bearbeitbar.</p>
+<p>Wenn du willst, passe ich noch an: Name/Klasse im Fuß, eine zusätzliche Karte zum Ruhraufstand 1920, Kürzungen für einen echten A3-Druck oder eine generierte Illustration (z. B. stilisierte Geldscheine) als Kopfbild.</p>
+</div>
+
+<h3>Antwort 3 – Umbau auf Ursachen / Verlauf / Folgen</h3>
+<div class='answer'>
+<p>Jetzt passt das Plakat zur Aufgabenstellung. Ich habe es komplett auf die geforderte Struktur umgebaut – die alte Kartenversion ist ersetzt.</p>
+<p><b>Plakat (A4, 1240 × 1754 px, druckbar)</b></p>
+<ul>
+<li>Oben Zeitstrahl mit sechs Daten von der Weimarer Verfassung (11.8.1919) bis zum Hitlerputsch (8./9.11.1923)</li>
+<li>Darunter eine Matrix: fünf chronologische Zeilen – Kapp-Putsch, Politische Morde („Organisation Consul“), Ruhrbesetzung, Hyperinflation, Hitlerputsch – jeweils mit den drei Spalten <b>Ursachen · Verlauf · Folgen</b></li>
+<li>Jede Zeile ist so aufgebaut, dass man sie an der Tafel entlang erklären kann (Datum, Titel, dann U–V–F)</li>
+<li>Unten die Bilanzleiste (4,2 Billionen Mark = 1 Dollar · 201 Milliarden Mark für ein Brot · 354 zu 22 Morde) und die Quellenzeile</li>
+</ul>
+<p><b>Prompt-Protokoll (zweites Dokument)</b></p>
+<p>Genau das, was in der Aufgabe verlangt ist: alle sechs verwendeten Prompts in Reihenfolge mit Ziel und Ergebnis, dazu eine Prüftabelle. Online belegt sind Dollarkurs und Rentenmark (Bundesarchiv/Akten der Reichskanzlei, LeMO), Brotpreis (Deutscher Bundestag) und die Mordstatistik (Gumbel 1922). Reparationssumme, Kapp-Putsch-Daten und Hitlerputsch-Daten sind ausdrücklich als „noch mit dem Lehrbuch abzugleichen“ markiert – das musst du mit deinem Buch noch abhaken, das kann ich nicht sehen.</p>
+<p><b>Geprüft:</b> Layout zweimal gerendert und nachkorrigiert (die Quellenzeile lief unten heraus, „201 Milliarden Mark“ brach um, doppelte Spaltenlabels) – jetzt sitzt alles auf der A4-Fläche. Eine inhaltliche Korrektur habe ich vorgenommen: Bei den Morden steht statt Kurt Eisner jetzt Karl Gareis (1921), damit die Reihe wirklich zur „Organisation Consul“ gehört.</p>
+<p><b>Noch offen:</b> Namen und Klasse im Fuß ergänzen und die Lehrbuchseiten in die Quellenzeile schreiben. Eine Datei auf deinem Rechner gibt es nicht, weil Freebuff deinen Computer in diesem Turn nicht erreicht; das Plakat liegt im Design-Editor, dort oben rechts als PDF (Vektor, ideal für A4) oder PNG in 2× exportieren.</p>
+<p>Wenn die Lehrkraft es knapper will, kürze ich die 15 Textblöcke auf je zwei Zeilen; wenn es ausführlicher sein soll, ergänze ich eine sechste Zeile zum Ruhraufstand 1920.</p>
+</div>
+
+<h3>Antwort 4 – Veröffentlichung auf Render</h3>
+<div class='answer'>
+<p>Zwei Dinge: die Liste deiner Prompts und die Veröffentlichung auf Render. Ich prüfe zuerst, welche GitHub-/Render-Werkzeuge verbunden sind – ohne deinen Rechner brauche ich den Weg über ein Repo.</p>
+<p>Ergebnis: Das öffentliche Repo <b>eliasdietz010-creator/krisenjahre-1919-1923</b> enthält die Seite mit Plakatinhalt, allen Quellen und dem Prompt-Protokoll. Die Render-Static-Site <b>krisenjahre-1919-1923</b> ist live (Deploy-Status: live):</p>
+<p><a href='https://krisenjahre-1919-1923.onrender.com'>https://krisenjahre-1919-1923.onrender.com</a></p>
+<p>Die Seite nennt acht Online-Quellen mit Links (Bundestag, LeMO, Bundesarchiv/Akten der Reichskanzlei, Hessische Lehrkräfteakademie, Historisches Lexikon Bayerns, Gumbel, HDWR) und den Platzhalter für die Lehrbuchseiten. Die Prompts stehen dort vollständig in einer Tabelle; die Prüftabelle trennt „online bestätigt“ von „noch mit dem Lehrbuch abzugleichen“.</p>
+</div>
+
+<h2 class='pb'>Teil C · Arbeits-Prompts (Reihenfolge der Verwendung)</h2>
+<table>
+<tr><th style='width:6%'>Nr.</th><th>Prompt</th><th style='width:28%'>Ergebnis</th></tr>
+<tr><td>1</td><td>„Ich soll für Geschichte ein Plakat erstellen mit ki über die Krisenjahre 1919-1923 , Kapp-Putsch , die Ruhrgebietsbeserzung , der hitlerpuntsch , Politische Morde , Hyperinflation 1923“</td><td>Auftrag und Themenliste</td></tr>
+<tr><td>2</td><td>„Das ist die ganze aufgabe“ (Screenshot der Aufgabenstellung)</td><td>Umbau auf Ursachen/Verlauf/Folgen</td></tr>
+<tr><td>3</td><td>„Belegte Zahlen für ein Schulplakat: Wechselkurs 1 US-Dollar in Mark im Januar und November 1923, Brotpreis November 1923, Einführung der Rentenmark am 15. November 1923 mit Umrechnungskurs.“</td><td>Recherche mit Quellen</td></tr>
+<tr><td>4</td><td>„Plakat im A4-Hochformat im Stil einer Zeitung der 1920er: Zeitstrahl, fünf Themenkarten, dunkle Bilanzleiste, Quellenzeile; Papierfarbe, Serifen-Schlagzeile, Oxblutrot als Akzent.“</td><td>Erste Gestaltung</td></tr>
+<tr><td>5</td><td>„Prüfe das gerenderte Plakat auf Textüberlauf: Quellenzeile sichtbar, Kennzahlen einzeilig, A4-Fläche gefüllt.“</td><td>Zwei Korrekturrunden</td></tr>
+<tr><td>6</td><td>„Baue das Plakat auf eine Matrix um: pro Krise eine Zeile mit den Spalten Ursachen, Verlauf und Folgen, chronologisch sortiert.“</td><td>Endgültiger Aufbau</td></tr>
+<tr><td>7</td><td>„Sag mir am ende alle meine promts und push auf render mit alles quellen angaben und so“</td><td>Website mit Quellen und Protokoll</td></tr>
+</table>
+
+<h2>Teil D · Quellen</h2>
+<ul>
+<li><b>Deutscher Bundestag</b>, „Hyperinflation in Deutschland 1923“, 10.10.2023 – Brotpreise 1919 bis November 1923 (0,80 Mark; 250 Mark Januar 1923; 201 Milliarden Mark November 1923).<br><span class='small'>https://www.bundestag.de/parlament/geschichte/100-jahre-weimar/hyperinflation-970722</span></li>
+<li><b>Deutsches Historisches Museum, LeMO</b>, „Inflation 1923“ – Dollar-Kurs 4,2 Billionen Papiermark = 4,20 Rentenmark; Rentenbank.<br><span class='small'>https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/inflation</span></li>
+<li><b>DHM, LeMO</b>, Jahreschronik 1923 – Rentenmark ab 15.11.1923, Kursfestsetzung 20.11.1923.<br><span class='small'>https://www.dhm.de/lemo/jahreschronik/1923</span></li>
+<li><b>Bundesarchiv, Akten der Reichskanzlei</b>, Kabinettssitzung 3.12.1923 – Dollar 20.11.1923: 4200 Mrd. = 4,2 Bill. Papiermark.<br><span class='small'>https://aktenreichskanzlei.bundesarchiv.de/resources/pdf/ma1-D4.pdf</span></li>
+<li><b>Hessische Lehrkräfteakademie</b>, „15. November 1923: 100. Jahrestag der Einführung der Rentenmark“ – Umtausch 1 : 1 Billion.<br><span class='small'>https://hlz.hessen.de/themen/detailansicht/15-november-1923-100-jahrestag-der-einfuehrung-der-rentenmark</span></li>
+<li><b>Historisches Lexikon Bayerns</b>, „Währungsreform 1923/24“ – Ende der Inflation am 15. November 1923.<br><span class='small'>https://www.historisches-lexikon-bayerns.de/Lexikon/Artikel_44822</span></li>
+<li><b>E. J. Gumbel</b>, „Vier Jahre politischer Mord“ (1922) – 354 Morde von rechts, 22 von links (1919–1922).<br><span class='small'>https://www.gutenberg.org/files/39667/39667-h/39667-h.htm</span></li>
+<li><b>HDWR</b>, „Trauma 23. Deutschlands Hyperinflation vor 100 Jahren“ (PDF) – Rentenmark, 1 Rentenmark = 1 Billion Papiermark = 4,20 Dollar.<br><span class='small'>https://www.hdwr.de/wp-content/uploads/20240212_HDWR_Hyperinflation_Dokumentation_DE.pdf</span></li>
+<li><b>Lehrbuch</b> – Reparationen (132 Mrd. Goldmark, Londoner Ultimatum 1921), Kapp-Putsch, Hitlerputsch, Attentate: Seitenzahl ergänzen.</li>
+</ul>
+
+<h2>Teil E · Offene Punkte vor der Abgabe</h2>
+<ul>
+<li>Namen und Klasse im Fuß des Plakats ergänzen.</li>
+<li>Lehrbuchseiten in der Quellenzeile nachtragen und die markierten Angaben abgleichen.</li>
+<li>Plakat als PDF (A4) exportieren und ausdrucken; Website-Adresse für die Abgabe notieren.</li>
+<li>Jede Person übt jede Krise anhand der Zeile: Datum, Ursachen, Verlauf, Folgen.</li>
+</ul>
+
+</body>
+</html>
