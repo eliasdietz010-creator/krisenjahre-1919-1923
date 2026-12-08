@@ -24,10 +24,10 @@ li{margin-bottom:3pt}
 </head>
 <body>
 
-<p class='meta'>Geschichte · Schulprojekt · Stand: 8. Dezember 2026</p>
+<p class='meta'>Geschichte · Schulprojekt · Stand: 8. Dezember 2026 · Fassung 2</p>
 <h1>Krisenjahre 1919–1923</h1>
 <p><b>Dokumentation:</b> Plakat, alle Prompts und alle Antworten der KI</p>
-<p class='small'>Artefakte: Plakat-Design (A4, 1240 × 1754 px) · Prompt-Protokoll (Dokument) · Website: https://krisenjahre-1919-1923.onrender.com · Quelltext: https://github.com/eliasdietz010-creator/krisenjahre-1919-1923</p>
+<p class='small'>Plakat-Design (A4, 1240 × 1754 px) · Website: https://krisenjahre-1919-1923.onrender.com · PDF: https://krisenjahre-1919-1923.onrender.com/plakat.pdf · Quelltext: https://github.com/eliasdietz010-creator/krisenjahre-1919-1923</p>
 
 <h2>Teil A · Deine Prompts (Originalwortlaut)</h2>
 <p><b>1.</b> (erste Nachricht)</p>
@@ -37,8 +37,10 @@ li{margin-bottom:3pt}
 <p class='small'>Die Aufgabe verlangt: Krisenjahre übersichtlich darstellen und sinnvoll anordnen, für jede Krise Ursachen, Verlauf und Folgen; KI-Nutzung erlaubt, Prompts vollständig protokolliert; Prüfung mit Lehrbuch und Internetquellen; jede Person muss jede Krise an der Tafel erklären können; das Ergebnis wird benotet.</p>
 <p><b>3.</b> (Veröffentlichung)</p>
 <div class='prompt'>„Sag mir am ende alle meine promts und push auf render mit alles quellen angaben und so“</div>
-<p><b>4.</b> (dieses Dokument)</p>
+<p><b>4.</b> (Word-Datei)</p>
 <div class='prompt'>„Mach deine Antworten und meine promts alle zusammen in eine word datai“</div>
+<p><b>5.</b> (PDF und Download-Links)</p>
+<div class='prompt'>„Aktualisier die word datai und mach eine extra pdf mit dem plakat und mach den download link auf die Webseite“</div>
 
 <h2>Teil B · Meine Antworten</h2>
 <h3>Antwort 1 – Ankündigung des Plakats</h3>
@@ -73,7 +75,7 @@ li{margin-bottom:3pt}
 <li>Unten die Bilanzleiste (4,2 Billionen Mark = 1 Dollar · 201 Milliarden Mark für ein Brot · 354 zu 22 Morde) und die Quellenzeile</li>
 </ul>
 <p><b>Prompt-Protokoll (zweites Dokument)</b></p>
-<p>Genau das, was in der Aufgabe verlangt ist: alle sechs verwendeten Prompts in Reihenfolge mit Ziel und Ergebnis, dazu eine Prüftabelle. Online belegt sind Dollarkurs und Rentenmark (Bundesarchiv/Akten der Reichskanzlei, LeMO), Brotpreis (Deutscher Bundestag) und die Mordstatistik (Gumbel 1922). Reparationssumme, Kapp-Putsch-Daten und Hitlerputsch-Daten sind ausdrücklich als „noch mit dem Lehrbuch abzugleichen“ markiert – das musst du mit deinem Buch noch abhaken, das kann ich nicht sehen.</p>
+<p>Genau das, was in der Aufgabe verlangt ist: alle verwendeten Prompts in Reihenfolge mit Ziel und Ergebnis, dazu eine Prüftabelle. Online belegt sind Dollarkurs und Rentenmark (Bundesarchiv/Akten der Reichskanzlei, LeMO), Brotpreis (Deutscher Bundestag) und die Mordstatistik (Gumbel 1922). Reparationssumme, Kapp-Putsch-Daten und Hitlerputsch-Daten sind ausdrücklich als „noch mit dem Lehrbuch abzugleichen“ markiert – das musst du mit deinem Buch noch abhaken, das kann ich nicht sehen.</p>
 <p><b>Geprüft:</b> Layout zweimal gerendert und nachkorrigiert (die Quellenzeile lief unten heraus, „201 Milliarden Mark“ brach um, doppelte Spaltenlabels) – jetzt sitzt alles auf der A4-Fläche. Eine inhaltliche Korrektur habe ich vorgenommen: Bei den Morden steht statt Kurt Eisner jetzt Karl Gareis (1921), damit die Reihe wirklich zur „Organisation Consul“ gehört.</p>
 <p><b>Noch offen:</b> Namen und Klasse im Fuß ergänzen und die Lehrbuchseiten in die Quellenzeile schreiben. Eine Datei auf deinem Rechner gibt es nicht, weil Freebuff deinen Computer in diesem Turn nicht erreicht; das Plakat liegt im Design-Editor, dort oben rechts als PDF (Vektor, ideal für A4) oder PNG in 2× exportieren.</p>
 <p>Wenn die Lehrkraft es knapper will, kürze ich die 15 Textblöcke auf je zwei Zeilen; wenn es ausführlicher sein soll, ergänze ich eine sechste Zeile zum Ruhraufstand 1920.</p>
@@ -82,14 +84,20 @@ li{margin-bottom:3pt}
 <h3>Antwort 4 – Veröffentlichung auf Render</h3>
 <div class='answer'>
 <p>Zwei Dinge: die Liste deiner Prompts und die Veröffentlichung auf Render. Ich prüfe zuerst, welche GitHub-/Render-Werkzeuge verbunden sind – ohne deinen Rechner brauche ich den Weg über ein Repo.</p>
-<p>Ergebnis: Das öffentliche Repo <b>eliasdietz010-creator/krisenjahre-1919-1923</b> enthält die Seite mit Plakatinhalt, allen Quellen und dem Prompt-Protokoll. Die Render-Static-Site <b>krisenjahre-1919-1923</b> ist live (Deploy-Status: live):</p>
+<p>Ergebnis: Das öffentliche Repo <b>eliasdietz010-creator/krisenjahre-1919-1923</b> enthält die Seite mit Plakatinhalt, allen Quellen und dem Prompt-Protokoll. Die Render-Static-Site <b>krisenjahre-1919-1923</b> ist live:</p>
 <p><a href='https://krisenjahre-1919-1923.onrender.com'>https://krisenjahre-1919-1923.onrender.com</a></p>
 <p>Die Seite nennt acht Online-Quellen mit Links (Bundestag, LeMO, Bundesarchiv/Akten der Reichskanzlei, Hessische Lehrkräfteakademie, Historisches Lexikon Bayerns, Gumbel, HDWR) und den Platzhalter für die Lehrbuchseiten. Die Prompts stehen dort vollständig in einer Tabelle; die Prüftabelle trennt „online bestätigt“ von „noch mit dem Lehrbuch abzugleichen“.</p>
 </div>
 
+<h3>Antwort 5 – PDF, Downloads und diese Fassung</h3>
+<div class='answer'>
+<p>Ich baue das PDF direkt im Render-Build (pdfkit), damit es einen echten Download-Link bekommt: Das Skript <b>build-pdf.js</b> erzeugt bei jedem Deploy ein A4-PDF mit Zeitstrahl, Krisenmatrix, Bilanzzeile und Quellen; die Datei liegt danach unter <b>/plakat.pdf</b>. Die Website hat jetzt einen Abschnitt „Downloads“ mit zwei Schaltflächen (Plakat-PDF und Word-Datei), die Word-Datei ist auf diese Fassung aktualisiert.</p>
+<p>Hinweis: Ein echtes PDF entsteht erst beim Build auf Render – auf deinem Rechner liegt weiterhin keine Datei, weil Freebuff deinen Computer in diesem Turn nicht erreicht.</p>
+</div>
+
 <h2 class='pb'>Teil C · Arbeits-Prompts (Reihenfolge der Verwendung)</h2>
 <table>
-<tr><th style='width:6%'>Nr.</th><th>Prompt</th><th style='width:28%'>Ergebnis</th></tr>
+<tr><th style='width:6%'>Nr.</th><th>Prompt</th><th style='width:26%'>Ergebnis</th></tr>
 <tr><td>1</td><td>„Ich soll für Geschichte ein Plakat erstellen mit ki über die Krisenjahre 1919-1923 , Kapp-Putsch , die Ruhrgebietsbeserzung , der hitlerpuntsch , Politische Morde , Hyperinflation 1923“</td><td>Auftrag und Themenliste</td></tr>
 <tr><td>2</td><td>„Das ist die ganze aufgabe“ (Screenshot der Aufgabenstellung)</td><td>Umbau auf Ursachen/Verlauf/Folgen</td></tr>
 <tr><td>3</td><td>„Belegte Zahlen für ein Schulplakat: Wechselkurs 1 US-Dollar in Mark im Januar und November 1923, Brotpreis November 1923, Einführung der Rentenmark am 15. November 1923 mit Umrechnungskurs.“</td><td>Recherche mit Quellen</td></tr>
@@ -97,6 +105,7 @@ li{margin-bottom:3pt}
 <tr><td>5</td><td>„Prüfe das gerenderte Plakat auf Textüberlauf: Quellenzeile sichtbar, Kennzahlen einzeilig, A4-Fläche gefüllt.“</td><td>Zwei Korrekturrunden</td></tr>
 <tr><td>6</td><td>„Baue das Plakat auf eine Matrix um: pro Krise eine Zeile mit den Spalten Ursachen, Verlauf und Folgen, chronologisch sortiert.“</td><td>Endgültiger Aufbau</td></tr>
 <tr><td>7</td><td>„Sag mir am ende alle meine promts und push auf render mit alles quellen angaben und so“</td><td>Website mit Quellen und Protokoll</td></tr>
+<tr><td>8</td><td>„Aktualisier die word datai und mach eine extra pdf mit dem plakat und mach den download link auf die Webseite“</td><td>PDF, Downloads, diese Fassung</td></tr>
 </table>
 
 <h2>Teil D · Quellen</h2>
@@ -116,7 +125,7 @@ li{margin-bottom:3pt}
 <ul>
 <li>Namen und Klasse im Fuß des Plakats ergänzen.</li>
 <li>Lehrbuchseiten in der Quellenzeile nachtragen und die markierten Angaben abgleichen.</li>
-<li>Plakat als PDF (A4) exportieren und ausdrucken; Website-Adresse für die Abgabe notieren.</li>
+<li>PDF von der Website laden (https://krisenjahre-1919-1923.onrender.com/plakat.pdf) und ausdrucken.</li>
 <li>Jede Person übt jede Krise anhand der Zeile: Datum, Ursachen, Verlauf, Folgen.</li>
 </ul>
 
