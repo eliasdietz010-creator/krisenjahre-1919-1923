@@ -24,7 +24,7 @@ li{margin-bottom:3pt}
 </head>
 <body>
 
-<p class='meta'>Geschichte · Schulprojekt · Stand: 8. Dezember 2026 · Fassung 3</p>
+<p class='meta'>Geschichte · Schulprojekt · Stand: 8. Dezember 2026 · Fassung 4</p>
 <h1>Krisenjahre 1919–1923</h1>
 <p><b>Dokumentation:</b> Plakat, alle Prompts und alle Antworten der KI</p>
 <p class='small'>Plakat-Design (A4, 1240 × 1754 px) · Website: https://krisenjahre-1919-1923.onrender.com · PDF (2 Seiten): https://krisenjahre-1919-1923.onrender.com/plakat.pdf · Quelltext: https://github.com/eliasdietz010-creator/krisenjahre-1919-1923</p>
@@ -45,6 +45,12 @@ li{margin-bottom:3pt}
 <div class='prompt'>„Mach die pdf mit bildern und anschaulicher“</div>
 <p><b>7.</b> (Texte an die zweiseitige PDF anpassen)</p>
 <div class='prompt'>„Website und Word-Datei beschreiben die PDF noch als einseitiges Vektor-Plakat. Aktualisier die Download-Texte und den Word-Abschnitt auf zwei Seiten mit Bildteil.“</div>
+<p><b>8.</b> (Überlappung auf Seite 2)</p>
+<div class='prompt'>„Im PDF überlappen sich auf Seite 2 die fünfte Illustration und der Kasten zur Quellenkritik, und die Bildnachweis-Zeile stößt an die Fußzeile. Bau die Bildseite so um, dass alle fünf Bilder und der Kasten sauber Platz haben, und prüf die Positionen über das Build-Log.“</div>
+<p><b>9.</b> (Zeitungsausschnitte)</p>
+<div class='prompt'>„Mach die fotos bitte so cool rausgerissen aus einer Zeitung (mit Übergang zur seite“</div>
+<p><b>10.</b> (Planung)</p>
+<div class='prompt'>„Nutz unser ganzes Gespräch und denk dir die wertvollsten nächsten Schritte für das Krisenjahre-Projekt aus, mit Begründung und nach Wert sortiert, ohne schon anzufangen.“</div>
 
 <h2>Teil B · Meine Antworten</h2>
 <h3>Antwort 1 – Ankündigung des Plakats</h3>
@@ -112,6 +118,41 @@ li{margin-bottom:3pt}
 <p>In dieser Word-Datei ist der PDF-Abschnitt entsprechend ergänzt (Antwort 6), und das Prompt-Protokoll führt die beiden letzten Prompts.</p>
 </div>
 
+<h3>Antwort 8 – Überlappung auf Seite 2 behoben</h3>
+<div class='answer'>
+<p>Die Ursache war ein Rechenfehler: Der Kasten zur Quellenkritik wurde mit zwei Rasterzeilen berechnet, das Raster braucht für fünf Bilder aber drei Zeilen. Dadurch saß der Kasten genau auf der fünften Karte, und deren Bildnachweis-Zeile landete bei 813 pt – unterhalb der Fußzeile (802 pt).</p>
+<p><b>Umbau:</b> feste Rastermaße (zwei Spalten à 250 pt, Bildhöhe 150 pt, Zeilenabstand 198 pt, Start bei 108 pt); der Kasten wird jetzt aus der tatsächlichen Zeilenzahl berechnet (<i>Math.ceil(5/2)</i> = 3) und sitzt damit immer unter der letzten Bildzeile. Zusätzlich protokolliert jede Karte ihre Ober- und Unterkante.</p>
+<p><b>Build-Log:</b> fünf Bildzeilen bei 108, 306 und 504 pt; Rasterende 693; Kasten 709–771; Fußzeile 802. Das sind 16 pt Luft zwischen letztem Bild und Kasten und 31 pt bis zur Fußzeile; Seite 1 unverändert (Unterkante 770), PDF weiterhin zwei Seiten.</p>
+</div>
+
+<h3>Antwort 9 – Bildseite als gerissene Zeitungsausschnitte</h3>
+<div class='answer'>
+<p>Die Bildseite aus Antwort 6 ist damit überholt: Statt einfacher Sepia-Kacheln stehen die fünf Motive jetzt als Zeitungsausschnitte auf dem Blatt.</p>
+<ul>
+<li><b>Reißkante:</b> unregelmäßiges Zickzack, deterministisch erzeugt – bei jedem Build identisch, kein Zufall im Layout.</li>
+<li><b>Papier und Schatten:</b> jeder Schnipsel ist ein eigenes Stück Papier mit weichem Schatten und leichter Drehung (−0,9° bis +1,1°, abwechselnd).</li>
+<li><b>Bildunterschrift auf dem Schnipsel:</b> Haarlinie, rotes Kürzel „NR. 03 · AB 11. JANUAR 1923“, Überschrift, Bildtext und rechts „KI · 2026“.</li>
+<li><b>Übergang zur Seite:</b> Die Bildränder laufen über sechs Stufen in Papierfarbe aus, die Reißkante selbst ist papierfarben – die Ausschnitte kleben ohne harte Kante auf dem Blatt. Oben steht als Brücke „FORTSETZUNG VON SEITE 1“ mit Doppellinie wie ein Zeitungskopf.</li>
+<li><b>Bildschnitt:</b> Die Motive werden zentriert in den Rahmen geschnitten statt verzerrt.</li>
+</ul>
+<p>Der Quellenkritik-Kasten sagt jetzt ausdrücklich: „nach Zeitungsart gesetzt, aber keine Zeitungsausschnitte“ – die Bilder bleiben KI-Illustrationen.</p>
+<p><b>Build-Log:</b> fünf Ausschnitte zwischen 102 und 690 pt, rechter Rand 553 von 561 pt, Kasten 708–762, Fußzeile 802; Prüfungen <i>CLIP_BOX=OK</i>, <i>BOX_FOOTER=OK</i>, <i>RIGHT_MARGIN=OK</i>, weiterhin zwei Seiten. Eine Sichtprüfung am Bildschirm war nicht möglich, weil der Rechner in diesem Turn nicht erreichbar war – die Werte sind Layoutkoordinaten, keine Ansicht.</p>
+</div>
+
+<h3>Antwort 10 – Vorschlag für die nächsten Schritte</h3>
+<div class='answer'>
+<p>Nach Wert für die Benotung sortiert, ohne dass etwas umgesetzt wurde:</p>
+<ol>
+<li><b>Abgabe-PDF bündeln</b> (Plakat, Bildseite, Prompt-Protokoll, Quellen in einer Datei) – benotet wird die abgegebene Datei; das Protokoll ist sonst ein separates Dokument.</li>
+<li><b>Lehrbuch-Abgleich als eigener Abschnitt</b> – wörtliches Kriterium der Aufgabe und derzeit das einzige inhaltliche Loch; braucht Fotos der Buchseiten.</li>
+<li><b>Sprechkarten für die fünf Krisen</b> (Auslöser → Kettenreaktion → Folge, drei Zahlen, eine Prüfungsfrage) – zielt direkt auf „jede/r muss jede Krise an der Tafel erklären können“.</li>
+<li><b>Prompt-Protokoll zur Wirkungskette erweitern</b> (was die KI lieferte → was geändert wurde → Belegstelle) – belegt Quellenkritik statt nur Prompt-Sammlung.</li>
+<li><b>Drei gemeinfreie Archivbilder</b> (Rathenau-Porträt, Agence-Rol-Foto Ruhr, Kinder-mit-Geld) statt reiner KI-Bilder – Glaubwürdigkeit, aber Lizenztext und Layout-Neubau nötig.</li>
+<li><b>Formales Quellenverzeichnis</b> mit Zugriffsdatum, <b>PDF zusätzlich im Repo</b> (Render-Kaltstart), <b>echte .docx</b> statt Word-HTML, <b>Sicht- und Drucktest</b> der Bildseite, zuletzt <b>QR-Code</b> aufs Plakat.</li>
+</ol>
+<p>Empfehlung bei knapper Zeit: PDF im Repo sichern, Abgabe-PDF bauen, Quellenverzeichnis formalisieren, Sprechkarten schreiben.</p>
+</div>
+
 <h2 class='pb'>Teil C · Arbeits-Prompts (Reihenfolge der Verwendung)</h2>
 <table>
 <tr><th style='width:6%'>Nr.</th><th>Prompt</th><th style='width:26%'>Ergebnis</th></tr>
@@ -125,6 +166,9 @@ li{margin-bottom:3pt}
 <tr><td>8</td><td>„Aktualisier die word datai und mach eine extra pdf mit dem plakat und mach den download link auf die Webseite“</td><td>PDF, Downloads, Fassung 2</td></tr>
 <tr><td>9</td><td>„Mach die pdf mit bildern und anschaulicher“</td><td>Bildseite mit fünf KI-Illustrationen</td></tr>
 <tr><td>10</td><td>„Website und Word-Datei beschreiben die PDF noch als einseitiges Vektor-Plakat. Aktualisier die Download-Texte und den Word-Abschnitt auf zwei Seiten mit Bildteil.“</td><td>Texte auf zweiseitige PDF umgestellt, Fassung 3</td></tr>
+<tr><td>11</td><td>„Im PDF überlappen sich auf Seite 2 die fünfte Illustration und der Kasten zur Quellenkritik … prüf die Positionen über das Build-Log.“</td><td>Drei-Zeilen-Raster, Kasten darunter, Prüf-Log</td></tr>
+<tr><td>12</td><td>„Mach die fotos bitte so cool rausgerissen aus einer Zeitung (mit Übergang zur seite“</td><td>Zeitungsausschnitte mit Reißkante und Übergang ins Papier</td></tr>
+<tr><td>13</td><td>„Nutz unser ganzes Gespräch und denk dir die wertvollsten nächsten Schritte … ohne schon anzufangen.“</td><td>Rangliste der nächsten Schritte (kein Baustein)</td></tr>
 </table>
 
 <h2>Teil D · Quellen</h2>
@@ -137,7 +181,7 @@ li{margin-bottom:3pt}
 <li><b>Historisches Lexikon Bayerns</b>, „Währungsreform 1923/24“ – Ende der Inflation am 15. November 1923.<br><span class='small'>https://www.historisches-lexikon-bayerns.de/Lexikon/Artikel_44822</span></li>
 <li><b>E. J. Gumbel</b>, „Vier Jahre politischer Mord“ (1922) – 354 Morde von rechts, 22 von links (1919–1922).<br><span class='small'>https://www.gutenberg.org/files/39667/39667-h/39667-h.htm</span></li>
 <li><b>HDWR</b>, „Trauma 23. Deutschlands Hyperinflation vor 100 Jahren“ (PDF) – Rentenmark, 1 Rentenmark = 1 Billion Papiermark = 4,20 Dollar.<br><span class='small'>https://www.hdwr.de/wp-content/uploads/20240212_HDWR_Hyperinflation_Dokumentation_DE.pdf</span></li>
-<li><b>Bildteil (PDF Seite 2)</b> – fünf KI-generierte Illustrationen (Freebuff, 8. Dezember 2026), im PDF als solche gekennzeichnet; keine historischen Fotografien.</li>
+<li><b>Bildteil (PDF Seite 2)</b> – fünf KI-generierte Illustrationen (Freebuff, 8. Dezember 2026), als gerissene Zeitungsausschnitte gesetzt und im PDF ausdrücklich als Illustrationen gekennzeichnet; keine historischen Fotografien.</li>
 <li><b>Lehrbuch</b> – Reparationen (132 Mrd. Goldmark, Londoner Ultimatum 1921), Kapp-Putsch, Hitlerputsch, Attentate: Seitenzahl ergänzen.</li>
 </ul>
 
@@ -145,7 +189,7 @@ li{margin-bottom:3pt}
 <ul>
 <li>Namen und Klasse im Fuß des Plakats ergänzen.</li>
 <li>Lehrbuchseiten in der Quellenzeile nachtragen und die markierten Angaben abgleichen.</li>
-<li>PDF von der Website laden (2 Seiten: Plakat + Bildteil) und beide Seiten ausdrucken.</li>
+<li>PDF von der Website laden (2 Seiten: Plakat + Bildteil) und beide Seiten ausdrucken; dabei die Reißkanten und den Beschnitt der fünf Motive prüfen.</li>
 <li>Jede Person übt jede Krise anhand der Zeile: Datum, Ursachen, Verlauf, Folgen.</li>
 <li>Beim Vortrag klarstellen, dass die Bilder auf Seite 2 Illustrationen sind und keine Quellen.</li>
 </ul>
