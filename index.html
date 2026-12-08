@@ -46,6 +46,7 @@ p.note{color:var(--muted);font-size:14.5px;margin:0 0 6px}
 .btn:hover{background:#6f1812}
 .btn.alt{background:transparent;color:var(--red)}
 .btn.alt:hover{background:var(--surface)}
+.dlmeta{font-size:12.5px;color:var(--muted);margin-top:10px}
 .src{list-style:none;margin:14px 0 0;padding:0}
 .src li{border-top:1px solid var(--line);padding:12px 0;font-size:14px}
 .src small{color:var(--muted)}
@@ -125,11 +126,12 @@ a{color:var(--red)}
 
 <section class='block' id='downloads'>
 <h2 class='sec'>Downloads</h2>
-<p class='note'>Druckfertiges Plakat als PDF (A4, Vektor) und die komplette Dokumentation mit allen Prompts und Antworten als Word-Datei.</p>
+<p class='note'>Das Plakat-PDF hat <b>zwei Seiten</b>: Seite 1 ist das A4-Plakat mit Zeitstrahl, Krisenmatrix und Bilanzleiste, Seite 2 der Bildteil mit fünf Illustrationen, Bildunterschriften und einem Hinweis zur Quellenkritik. Die Word-Datei enthält alle Prompts, Antworten und Quellen.</p>
 <div class='dl'>
-<a class='btn' href='/plakat.pdf'>Plakat als PDF herunterladen (A4)</a>
+<a class='btn' href='/plakat.pdf'>Plakat als PDF herunterladen (2 Seiten, A4)</a>
 <a class='btn alt' href='/Antworten-und-Prompts.doc'>Word-Datei mit Prompts und Antworten</a>
 </div>
+<p class='dlmeta'>PDF: 2 Seiten (Plakat + Bildteil) · Word: Fassung 3 mit vollständigem Prompt-Protokoll · Stand 8. Dezember 2026</p>
 </section>
 
 <section class='block' id='quellen'>
@@ -150,7 +152,7 @@ a{color:var(--red)}
 
 <section class='block' id='prompts'>
 <h2 class='sec'>KI-Prompt-Protokoll</h2>
-<p class='note'>Die Prompts sind in der Reihenfolge aufgeführt, in der sie verwendet wurden. Prompts 1, 2, 7 und 8 sind die Originalformulierungen der Schülerin bzw. des Schülers.</p>
+<p class='note'>Die Prompts sind in der Reihenfolge aufgeführt, in der sie verwendet wurden. Die Prompts 1, 2, 7, 8, 9 und 10 sind die Originalformulierungen der Schülerin bzw. des Schülers.</p>
 <table>
 <thead><tr><th>Nr.</th><th>Prompt</th><th>Ergebnis</th></tr></thead>
 <tbody>
@@ -162,6 +164,8 @@ a{color:var(--red)}
 <tr><td class='n'>6</td><td>„Baue das Plakat auf eine Matrix um: pro Krise eine Zeile mit den Spalten Ursachen, Verlauf und Folgen, chronologisch sortiert.“</td><td>Endgültiger Aufbau des Plakats</td></tr>
 <tr><td class='n'>7</td><td>„Sag mir am ende alle meine promts und push auf render mit alles quellen angaben und so“</td><td>Website mit Quellen und Protokoll</td></tr>
 <tr><td class='n'>8</td><td>„Aktualisier die word datai und mach eine extra pdf mit dem plakat und mach den download link auf die Webseite“</td><td>Word-Datei aktualisiert, PDF erzeugt, Downloads auf dieser Seite</td></tr>
+<tr><td class='n'>9</td><td>„Mach die pdf mit bildern und anschaulicher“</td><td>Zweite PDF-Seite mit fünf KI-Illustrationen, Bildunterschriften und Quellenkritik-Hinweis</td></tr>
+<tr><td class='n'>10</td><td>„Website und Word-Datei beschreiben die PDF noch als einseitiges Vektor-Plakat. Aktualisier die Download-Texte und den Word-Abschnitt auf zwei Seiten mit Bildteil.“</td><td>Download-Texte und Word-Abschnitt auf die zweiseitige PDF umgestellt</td></tr>
 </tbody></table>
 </section>
 
@@ -174,6 +178,7 @@ a{color:var(--red)}
 <li>Brotpreis November 1923: 201 Milliarden Mark; Januar 1923: 250 Mark (Deutscher Bundestag).</li>
 <li>Rentenmark ab 15.11.1923, 1 Rentenmark = 1 Billion Papiermark (LeMO, Hessische Lehrkräfteakademie).</li>
 <li>354 politische Morde von rechts, 22 von links, 1919–1922 (Gumbel).</li>
+<li>Alle fünf PDF-Illustrationen sind KI-generiert und als solche gekennzeichnet – keine historischen Fotografien.</li>
 </ul></div>
 <div class='check'><b>Noch mit dem Lehrbuch abzugleichen</b>
 <ul>
@@ -184,6 +189,6 @@ a{color:var(--red)}
 </ul></div>
 </section>
 </main>
-<footer class='wrap'><span>Schulprojekt Geschichte · Plakat „Krisenjahre 1919–1923“ · Stand: 8. Dezember 2026</span><span><a href='/plakat.pdf'>PDF</a> · <a href='/Antworten-und-Prompts.doc'>Word</a> · <a href='https://github.com/eliasdietz010-creator/krisenjahre-1919-1923' rel='noopener'>Quelltext</a></span></footer>
+<footer class='wrap'><span>Schulprojekt Geschichte · Plakat „Krisenjahre 1919–1923“ · Stand: 8. Dezember 2026</span><span><a href='/plakat.pdf'>PDF (2 Seiten)</a> · <a href='/Antworten-und-Prompts.doc'>Word</a> · <a href='https://github.com/eliasdietz010-creator/krisenjahre-1919-1923' rel='noopener'>Quelltext</a></span></footer>
 </body>
 </html>
