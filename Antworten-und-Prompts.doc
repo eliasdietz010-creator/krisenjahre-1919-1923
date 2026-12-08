@@ -24,10 +24,10 @@ li{margin-bottom:3pt}
 </head>
 <body>
 
-<p class='meta'>Geschichte · Schulprojekt · Stand: 8. Dezember 2026 · Fassung 4</p>
+<p class='meta'>Geschichte · Schulprojekt · Stand: 8. Dezember 2026 · Fassung 5</p>
 <h1>Krisenjahre 1919–1923</h1>
 <p><b>Dokumentation:</b> Plakat, alle Prompts und alle Antworten der KI</p>
-<p class='small'>Plakat-Design (A4, 1240 × 1754 px) · Website: https://krisenjahre-1919-1923.onrender.com · PDF (2 Seiten): https://krisenjahre-1919-1923.onrender.com/plakat.pdf · Quelltext: https://github.com/eliasdietz010-creator/krisenjahre-1919-1923</p>
+<p class='small'>Plakat: A4-PDF mit zwei Seiten, im Render-Build mit pdfkit gesetzt (Abril Fatface, Oswald, Times/Helvetica) · Website: https://krisenjahre-1919-1923.onrender.com · PDF (2 Seiten): https://krisenjahre-1919-1923.onrender.com/plakat.pdf · Quelltext: https://github.com/eliasdietz010-creator/krisenjahre-1919-1923</p>
 
 <h2>Teil A · Deine Prompts (Originalwortlaut)</h2>
 <p><b>1.</b> (erste Nachricht)</p>
@@ -51,8 +51,14 @@ li{margin-bottom:3pt}
 <div class='prompt'>„Mach die fotos bitte so cool rausgerissen aus einer Zeitung (mit Übergang zur seite“</div>
 <p><b>10.</b> (Planung)</p>
 <div class='prompt'>„Nutz unser ganzes Gespräch und denk dir die wertvollsten nächsten Schritte für das Krisenjahre-Projekt aus, mit Begründung und nach Wert sortiert, ohne schon anzufangen.“</div>
+<p><b>11.</b> (Plakat anschaulicher, echte Bilder)</p>
+<div class='prompt'>„Okay, jetzt fokussier dich auf das Plakat. Mach bitte das Plakat, also die PDF, anschaulicher. Mach die Bilder mehr, dass sie drin sind, erklär besser mit zum Beispiel Tabellen oder irgendwelchen Pfeilen oder sowas. Mach die Übergänge, also wirklich so zerrissenes Papier. Mach, integriere die Bilder mehr in das Plakat allgemein. Erklär so, dass man es versteht, aber nicht zu viel. Hol dir auch ein paar Bilder aus dem Internet und generier die nicht nur selber. Ja.“</div>
+<p><b>12.</b> (Schriften und Quellenprüfung)</p>
+<div class='prompt'>„Also ja, das sieht gut aus … Aber variiier bitte noch ein bisschen von den Textformen oder von den Fonts. Mach noch ein bisschen cooler, mach es noch ein bisschen anschaulicher. Ja, und überprüf nochmal bitte zehnmal oder so deine Quellen … Geh auf zehn verschiedene Seiten für jede Sache.“</div>
+<p class='small'>In der Tabelle in Teil C sind diese beiden Nachrichten als Nr. 14 und Nr. 15 geführt; dort stehen auch die technischen Zwischen-Prompts 3–6.</p>
 
 <h2>Teil B · Meine Antworten</h2>
+<p class='small'>Antwort 6 und 9 beschreiben den Stand von Fassung 3 – damals waren alle fünf Bilder KI-Illustrationen. Seit Antwort 11 besteht Seite 2 aus vier Archivfotos aus dem Bundesarchiv und einer KI-Illustration.</p>
 <h3>Antwort 1 – Ankündigung des Plakats</h3>
 <div class='answer'>
 <p>Ich baue dir das Plakat als gestaltete Vorlage (A4-Hochformat) mit Zeitstrahl, Faktenboxen und allen fünf Themen. Da dein Rechner gerade nicht erreichbar ist, arbeite ich cloud-seitig und liefere es als bearbeitbares Design plus PNG-Export – vorher prüfe ich kurz die Zahlen und das Layout-Schema.</p>
@@ -153,6 +159,42 @@ li{margin-bottom:3pt}
 <p>Empfehlung bei knapper Zeit: PDF im Repo sichern, Abgabe-PDF bauen, Quellenverzeichnis formalisieren, Sprechkarten schreiben.</p>
 </div>
 
+<h3>Antwort 11 – Plakat mit Archivfotos, Pfeilketten und Zahlenband</h3>
+<div class='answer'>
+<p>Das Plakat erklärt die Krisen jetzt auch mit Bildern und mit sichtbaren Zusammenhängen. Die fünf KI-Illustrationen von Seite 2 sind bis auf eine ersetzt.</p>
+<p><b>Seite 1</b></p>
+<ul>
+<li>Jede Krisenzeile beginnt mit einem zeitgenössischen Foto aus dem Bundesarchiv (Kapp-Putsch, Rathenau, Ruhrbesetzung, Inflation, Odeonsplatz), eingeklebt mit weißem Rand, Schatten und leichter Drehung.</li>
+<li>Zwischen den Zeilen stehen rote Pfeil-Ketten mit einem Merksatz, wie eine Krise die nächste vorbereitet („Die Reparationen bleiben offen – Frankreich greift zu.“).</li>
+<li>Die Bilanzleiste ist eine kleine Tabelle mit Logarithmus-Balken: Brotpreis und Dollarkurs im Dezember 1919, Januar 1923 und November 1923, daneben Gumbels Mordstatistik (354 zu 22).</li>
+<li>Ein Zeitstrahl mit sechs Stationen führt von der Weimarer Verfassung (11.8.1919) bis zum Hitlerputsch (8./9.11.1923).</li>
+</ul>
+<p><b>Seite 2</b> zeigt vier Archivfotos und eine KI-Illustration als gerissene Zeitungsausschnitte, jeder mit Stempel „ARCHIV“ oder „KI-BILD“, Bildunterschrift und Nachweis; darunter steht der Kasten zur Quellenkritik.</p>
+<p><b>Build-Log:</b> <i>IMAGES_OK=6/6</i> (fünf Fotos plus die Illustration), <i>PDF_PAGES=2</i>, alle Lageprüfungen <i>OK</i>; die ausgelieferte PDF war byte-gleich mit dem lokalen Build.</p>
+</div>
+
+<h3>Antwort 12 – Drei Schriften, Prüfstempel und Quellenprüfung</h3>
+<div class='answer'>
+<p>Zwei Dinge sind dazugekommen: eine eigene Typografie und eine zweite Quellenrunde.</p>
+<p><b>Schriften und Satz</b></p>
+<ul>
+<li><b>Abril Fatface</b> für Schlagzeile und Bildtitel – eine kräftige Display-Serif statt Times.</li>
+<li><b>Oswald</b> (400/500/600) für Labels, Spaltenköpfe, Zeitstrahl-Daten, Krisennamen und alle Zahlen – schmal, teils gesperrt, wie in einer Zeitung gesetzt.</li>
+<li><b>Times und Helvetica</b> bleiben für Fließtext und Bildunterschriften; die Merksätze stehen kursiv in Rot.</li>
+<li>Neu ist ein schräger Stempel <b>„GEPRÜFT · 8. DEZ. 2026“</b> auf Seite 2; feine Haarlinien trennen die Krisenzeilen.</li>
+</ul>
+<p>Die Schriften lädt der Build als WOFF von jsDelivr (lokal liegen sie als Datei bereit); fällt eine aus, greift automatisch Helvetica bzw. Times.</p>
+<p><b>Quellenprüfung (zweite Runde, über zehn Seiten)</b></p>
+<ul>
+<li><b>Brotpreis:</b> 0,80 Mark gelten für <b>Dezember 1919</b>, nicht für Januar – im Plakat und auf der Website korrigiert (Deutscher Bundestag).</li>
+<li><b>Hitlerputsch:</b> Am 9. November 1923 starben <b>16 Putschisten und 4 Polizisten</b>, nicht nur 16 (bpb, LeMO, Historisches Lexikon Bayerns).</li>
+<li><b>Kapp-Putsch:</b> präzisiert – Kapp erklärt sich zum Reichskanzler, Lüttwitz wird Reichswehrminister.</li>
+<li>Bestätigt: 354 zu 22 Morde (Gumbel), 132 Mrd. Goldmark (Londoner Ultimatum 1921), 4,2 Billionen Mark am 20.11.1923, Rentenmark 1 : 1 Billion, Haftentlassung am 20.12.1924 nach neun Monaten.</li>
+</ul>
+<p>Außerdem passte das KI-Bild der Mordszene nicht zur Unterschrift: Es zeigte eine Geldwand, beschrieben war ein Attentat. Es ist durch eine neue Illustration ersetzt (Schüsse auf offener Straße, Berlin 1922).</p>
+<p><b>Geprüft:</b> <i>FONTS_OK=4/4</i>, <i>IMAGES_OK=6/6</i>, <i>PAGE1_CHECK_FIT=OK</i>, alle Prüfungen auf Seite 2 <i>OK</i>, <i>PDF_PAGES=2</i>; das Deploy-Log zeigt dieselben Werte, und die Live-PDF rendert auf beiden Seiten pixelgleich zum lokalen Build.</p>
+</div>
+
 <h2 class='pb'>Teil C · Arbeits-Prompts (Reihenfolge der Verwendung)</h2>
 <table>
 <tr><th style='width:6%'>Nr.</th><th>Prompt</th><th style='width:26%'>Ergebnis</th></tr>
@@ -164,16 +206,18 @@ li{margin-bottom:3pt}
 <tr><td>6</td><td>„Baue das Plakat auf eine Matrix um: pro Krise eine Zeile mit den Spalten Ursachen, Verlauf und Folgen, chronologisch sortiert.“</td><td>Endgültiger Aufbau</td></tr>
 <tr><td>7</td><td>„Sag mir am ende alle meine promts und push auf render mit alles quellen angaben und so“</td><td>Website mit Quellen und Protokoll</td></tr>
 <tr><td>8</td><td>„Aktualisier die word datai und mach eine extra pdf mit dem plakat und mach den download link auf die Webseite“</td><td>PDF, Downloads, Fassung 2</td></tr>
-<tr><td>9</td><td>„Mach die pdf mit bildern und anschaulicher“</td><td>Bildseite mit fünf KI-Illustrationen</td></tr>
+<tr><td>9</td><td>„Mach die pdf mit bildern und anschaulicher“</td><td>Bildseite mit fünf KI-Illustrationen (später durch Archivfotos ersetzt)</td></tr>
 <tr><td>10</td><td>„Website und Word-Datei beschreiben die PDF noch als einseitiges Vektor-Plakat. Aktualisier die Download-Texte und den Word-Abschnitt auf zwei Seiten mit Bildteil.“</td><td>Texte auf zweiseitige PDF umgestellt, Fassung 3</td></tr>
 <tr><td>11</td><td>„Im PDF überlappen sich auf Seite 2 die fünfte Illustration und der Kasten zur Quellenkritik … prüf die Positionen über das Build-Log.“</td><td>Drei-Zeilen-Raster, Kasten darunter, Prüf-Log</td></tr>
 <tr><td>12</td><td>„Mach die fotos bitte so cool rausgerissen aus einer Zeitung (mit Übergang zur seite“</td><td>Zeitungsausschnitte mit Reißkante und Übergang ins Papier</td></tr>
 <tr><td>13</td><td>„Nutz unser ganzes Gespräch und denk dir die wertvollsten nächsten Schritte … ohne schon anzufangen.“</td><td>Rangliste der nächsten Schritte (kein Baustein)</td></tr>
+<tr><td>14</td><td>„Okay, jetzt fokussier dich auf das Plakat. Mach bitte das Plakat, also die PDF, anschaulicher … Hol dir auch ein paar Bilder aus dem Internet und generier die nicht nur selber. Ja.“</td><td>Archivfoto je Krisenzeile, Pfeil-Ketten, Zahlenband, neue Bildseite</td></tr>
+<tr><td>15</td><td>„Also ja, das sieht gut aus … Aber variiier bitte noch ein bisschen von den Textformen oder von den Fonts … Geh auf zehn verschiedene Seiten für jede Sache.“</td><td>Drei Schriften, Prüfstempel, Quellenprüfung, Faktenkorrekturen, Fassung 5</td></tr>
 </table>
 
 <h2>Teil D · Quellen</h2>
 <ul>
-<li><b>Deutscher Bundestag</b>, „Hyperinflation in Deutschland 1923“, 10.10.2023 – Brotpreise 1919 bis November 1923 (0,80 Mark; 250 Mark Januar 1923; 201 Milliarden Mark November 1923).<br><span class='small'>https://www.bundestag.de/parlament/geschichte/100-jahre-weimar/hyperinflation-970722</span></li>
+<li><b>Deutscher Bundestag</b>, „Hyperinflation in Deutschland 1923“, 10.10.2023 – Brotpreise Dezember 1919 bis November 1923 (0,80 Mark Dezember 1919; 250 Mark Januar 1923; 201 Milliarden Mark November 1923).<br><span class='small'>https://www.bundestag.de/parlament/geschichte/100-jahre-weimar/hyperinflation-970722</span></li>
 <li><b>Deutsches Historisches Museum, LeMO</b>, „Inflation 1923“ – Dollar-Kurs 4,2 Billionen Papiermark = 4,20 Rentenmark; Rentenbank.<br><span class='small'>https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/inflation</span></li>
 <li><b>DHM, LeMO</b>, Jahreschronik 1923 – Rentenmark ab 15.11.1923, Kursfestsetzung 20.11.1923.<br><span class='small'>https://www.dhm.de/lemo/jahreschronik/1923</span></li>
 <li><b>Bundesarchiv, Akten der Reichskanzlei</b>, Kabinettssitzung 3.12.1923 – Dollar 20.11.1923: 4200 Mrd. = 4,2 Bill. Papiermark.<br><span class='small'>https://aktenreichskanzlei.bundesarchiv.de/resources/pdf/ma1-D4.pdf</span></li>
@@ -181,7 +225,8 @@ li{margin-bottom:3pt}
 <li><b>Historisches Lexikon Bayerns</b>, „Währungsreform 1923/24“ – Ende der Inflation am 15. November 1923.<br><span class='small'>https://www.historisches-lexikon-bayerns.de/Lexikon/Artikel_44822</span></li>
 <li><b>E. J. Gumbel</b>, „Vier Jahre politischer Mord“ (1922) – 354 Morde von rechts, 22 von links (1919–1922).<br><span class='small'>https://www.gutenberg.org/files/39667/39667-h/39667-h.htm</span></li>
 <li><b>HDWR</b>, „Trauma 23. Deutschlands Hyperinflation vor 100 Jahren“ (PDF) – Rentenmark, 1 Rentenmark = 1 Billion Papiermark = 4,20 Dollar.<br><span class='small'>https://www.hdwr.de/wp-content/uploads/20240212_HDWR_Hyperinflation_Dokumentation_DE.pdf</span></li>
-<li><b>Bildteil (PDF Seite 2)</b> – fünf KI-generierte Illustrationen (Freebuff, 8. Dezember 2026), als gerissene Zeitungsausschnitte gesetzt und im PDF ausdrücklich als Illustrationen gekennzeichnet; keine historischen Fotografien.</li>
+<li><b>Bildteil (PDF Seite 2)</b> – vier zeitgenössische Fotos aus dem Bundesarchiv (Bild 146-1972-033-17, 183-R09876, 102-00104, 119-1426, alle CC BY-SA 3.0 DE) und eine KI-Illustration (Freebuff, 8. Dezember 2026), als gerissene Zeitungsausschnitte gesetzt; jeder Ausschnitt trägt den Stempel „ARCHIV“ oder „KI-BILD“, der Nachweis steht auf Seite 2.</li>
+<li><b>Bundeszentrale für politische Bildung / LeMO / Historisches Lexikon Bayerns</b> – Hitlerputsch 8./9.11.1923: 16 Putschisten und 4 Polizisten getötet; Festungshaft bis 20.12.1924.<br><span class='small'>https://www.bpb.de/kurz-knapp/hintergrund-aktuell/545843/26-februar-1924-prozess-wegen-hochverrats-gegen-hitler</span></li>
 <li><b>Lehrbuch</b> – Reparationen (132 Mrd. Goldmark, Londoner Ultimatum 1921), Kapp-Putsch, Hitlerputsch, Attentate: Seitenzahl ergänzen.</li>
 </ul>
 
@@ -191,7 +236,7 @@ li{margin-bottom:3pt}
 <li>Lehrbuchseiten in der Quellenzeile nachtragen und die markierten Angaben abgleichen.</li>
 <li>PDF von der Website laden (2 Seiten: Plakat + Bildteil) und beide Seiten ausdrucken; dabei die Reißkanten und den Beschnitt der fünf Motive prüfen.</li>
 <li>Jede Person übt jede Krise anhand der Zeile: Datum, Ursachen, Verlauf, Folgen.</li>
-<li>Beim Vortrag klarstellen, dass die Bilder auf Seite 2 Illustrationen sind und keine Quellen.</li>
+<li>Beim Vortrag klarstellen: Die vier Bundesarchiv-Fotos sind zeitgenössische Aufnahmen, die KI-Illustration ist eine Rekonstruktion – keine Quelle, sondern eine Veranschaulichung.</li>
 </ul>
 
 </body>
