@@ -9,15 +9,20 @@ const C = {
 
 const IMAGES = [
   { url: 'https://www.codebuff.com/api/v1/generate-image/82177d55-c882-4ad5-b0b6-d2d6fe1a6270.jpg',
-    n: '01', t: 'Kapp-Putsch', c: 'Berlin, März 1920: Putschisten und Generalstreik – die Republik steht still.' },
+    n: '01', t: 'Kapp-Putsch', d: '13.–17. MÄRZ 1920',
+    c: 'Berlin, März 1920: Putschisten und Generalstreik – die Republik steht still.' },
   { url: 'https://www.codebuff.com/api/v1/generate-image/68b87661-0f8c-4a6d-af50-e524c85570e3.jpg',
-    n: '02', t: 'Politische Morde', c: 'Attentate auf Erzberger (1921) und Rathenau (1922): Terror von rechts.' },
+    n: '02', t: 'Politische Morde', d: '1921–1922',
+    c: 'Attentate auf Erzberger (1921) und Rathenau (1922): Terror von rechts.' },
   { url: 'https://www.codebuff.com/api/v1/generate-image/397dda70-d941-4674-b6af-17ded91ac44b.jpg',
-    n: '03', t: 'Ruhrbesetzung', c: 'Französische und belgische Truppen besetzen ab Januar 1923 das Ruhrgebiet.' },
+    n: '03', t: 'Ruhrbesetzung', d: 'AB 11. JANUAR 1923',
+    c: 'Französische und belgische Truppen besetzen ab Januar 1923 das Ruhrgebiet.' },
   { url: 'https://www.codebuff.com/api/v1/generate-image/77529e27-79b3-4056-a60e-69a7de81e937.jpg',
-    n: '04', t: 'Hyperinflation', c: 'Geld wird wertlos: Im Herbst 1923 tapeziert man mit Banknoten.' },
+    n: '04', t: 'Hyperinflation', d: '1923',
+    c: 'Geld wird wertlos: Im Herbst 1923 tapeziert man mit Banknoten.' },
   { url: 'https://www.codebuff.com/api/v1/generate-image/0e5557c9-c3c3-4f55-9559-eac0be78bd01.jpg',
-    n: '05', t: 'Hitlerputsch', c: 'München, 9. November 1923: Der Marsch zur Feldherrnhalle wird gestoppt.' }
+    n: '05', t: 'Hitlerputsch', d: '8./9. NOVEMBER 1923',
+    c: 'München, 9. November 1923: Der Marsch zur Feldherrnhalle wird gestoppt.' }
 ];
 
 async function loadImages() {
@@ -162,59 +167,144 @@ function drawCover(doc, buf, x, y, w, h) {
   doc.restore();
 }
 
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function tornPoints(w, h, seed) {
+  const rnd = mulberry32(seed);
+  const pts = [];
+  const step = 15;
+  const amp = 3.2;
+  for (let x = 0; x <= w; x += step) pts.push([x, -rnd() * amp]);
+  for (let y = 0; y <= h; y += step) pts.push([w + rnd() * amp, y]);
+  for (let x = w; x >= 0; x -= step) pts.push([x, h + rnd() * amp]);
+  for (let y = h; y >= 0; y -= step) pts.push([rnd() * amp, y]);
+  return pts;
+}
+
+function tracePath(doc, pts) {
+  doc.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) doc.lineTo(pts[i][0], pts[i][1]);
+  doc.closePath();
+}
+
+function edgeFade(doc, x, y, w, h, color) {
+  const steps = 6, band = 1.5;
+  for (let i = 0; i < steps; i++) {
+    const a = 0.46 * (1 - i / steps);
+    doc.save();
+    doc.fillOpacity(a);
+    doc.rect(x, y + i * band, w, band).fill(color);
+    doc.rect(x, y + h - (i + 1) * band, w, band).fill(color);
+    doc.rect(x + i * band, y, band, h).fill(color);
+    doc.rect(x + w - (i + 1) * band, y, band, h).fill(color);
+    doc.restore();
+  }
+}
+
+function rotatedBounds(x, y, w, h, deg) {
+  const a = deg * Math.PI / 180;
+  const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  const cx = x + w / 2, cy = y + h / 2;
+  const hw = (w / 2) * c + (h / 2) * s;
+  const hh = (w / 2) * s + (h / 2) * c;
+  return { left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh };
+}
+
+function drawClipping(doc, buf, x, y, w, h, deg, seed, meta) {
+  const pts = tornPoints(w, h, seed);
+  const iw = w - 12, ih = 124, ix = 6, iy = 6;
+
+  doc.save();
+  doc.translate(x, y);
+  doc.rotate(deg);
+
+  doc.save();
+  doc.translate(2.4, 3.4);
+  tracePath(doc, pts);
+  doc.fillOpacity(0.13);
+  doc.fill('#241E17');
+  doc.restore();
+
+  tracePath(doc, pts);
+  doc.fill(C.paper);
+
+  doc.save();
+  tracePath(doc, pts);
+  doc.clip();
+
+  doc.rect(ix, iy, iw, ih).fill('#DFD3B9');
+  if (buf) drawCover(doc, buf, ix, iy, iw, ih);
+
+  doc.save();
+  doc.fillOpacity(0.07);
+  doc.rect(ix, iy, iw, ih).fill(C.paper);
+  doc.restore();
+  edgeFade(doc, ix, iy, iw, ih, C.paper);
+
+  doc.moveTo(9, 137).lineTo(w - 9, 137).lineWidth(0.5).strokeColor(C.line).stroke();
+  doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red)
+    .text('NR. ' + meta.n + ' · ' + meta.d, 9, 141, { width: w - 52, characterSpacing: 0.5, lineBreak: false });
+  doc.font('Helvetica').fontSize(5).fillColor(C.muted)
+    .text('KI · 2026', 0, 141, { width: w - 9, align: 'right', lineBreak: false });
+  doc.font('Times-Bold').fontSize(11.5).fillColor(C.ink)
+    .text(meta.t, 9, 147, { width: w - 18, lineBreak: false });
+  doc.font('Helvetica').fontSize(6.4).fillColor(C.ink)
+    .text(meta.c, 9, 161, { width: w - 18, lineGap: 0.8, height: 21 });
+
+  doc.restore();
+  doc.restore();
+}
+
 function pageTwo(doc, imgs) {
   doc.addPage();
   doc.rect(0, 0, W, H).fill(C.paper);
   doc.rect(0, 0, W, 6).fill(C.red);
 
   doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.red)
-    .text('DIE KRISEN IM BILD', M, 18, { characterSpacing: 1, lineBreak: false });
+    .text('FORTSETZUNG VON SEITE 1', M, 18, { characterSpacing: 1, lineBreak: false });
   doc.font('Helvetica').fontSize(6.6).fillColor(C.muted)
-    .text('GESCHICHTE · PLAKAT', 0, 18, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
+    .text('DIE KRISEN IM BILD · 1919–1923', 0, 18, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
   doc.moveTo(M, 31).lineTo(W - M, 31).lineWidth(0.6).strokeColor(C.line).stroke();
 
   doc.font('Times-Bold').fontSize(29).fillColor(C.ink).text('Die Krisen im Bild', M, 42, { lineBreak: false });
-  doc.font('Helvetica').fontSize(7.8).fillColor(C.muted)
-    .text('Fünf Szenen zur Veranschaulichung – KI-Illustrationen im Stil der 1920er, keine historischen Fotografien.', M, 82, { width: 470, lineGap: 1.4 });
+  doc.font('Helvetica').fontSize(7.6).fillColor(C.muted)
+    .text('Fünf Ausschnitte, wie aus einer Zeitung gerissen – KI-Illustrationen im Stil der 1920er, keine historischen Fotografien.', M, 80, { width: 470, lineGap: 1.4 });
+  doc.moveTo(M, 96).lineTo(W - M, 96).lineWidth(0.8).strokeColor(C.ink).stroke();
 
-  const colW = 250, imgH = 150, gapX = 27, captionH = 42, gapY = 6;
-  const gridTop = 108;
-  const pitch = imgH + captionH + gapY;
+  const cw = 236, ch = 184, gapX = 45, pitch = 200, gridTop = 104;
+  const angles = [-0.9, 1.0, 0.7, -0.8, 1.1];
+  let maxBottom = 0, maxRight = 0;
 
   IMAGES.forEach(function (meta, i) {
-    const col = i % 2;
-    const row = Math.floor(i / 2);
-    const bx = M + col * (colW + gapX);
+    const col = i % 2, row = Math.floor(i / 2);
+    const bx = M + col * (cw + gapX);
     const by = gridTop + row * pitch;
-
-    doc.rect(bx, by, colW, imgH).lineWidth(0.4).strokeColor(C.line).stroke();
-    if (imgs[i]) {
-      drawCover(doc, imgs[i], bx + 0.5, by + 0.5, colW - 1, imgH - 1);
-    } else {
-      doc.font('Helvetica').fontSize(7).fillColor(C.muted)
-        .text('Abbildung nicht verfügbar', bx + 8, by + imgH / 2 - 4, { width: colW - 16, align: 'center' });
-    }
-    doc.font('Helvetica-Bold').fontSize(6.2).fillColor(C.red)
-      .text(meta.n + ' · ' + meta.t.toUpperCase(), bx, by + imgH + 6, { width: colW, characterSpacing: 0.5, lineBreak: false });
-    doc.font('Helvetica').fontSize(7.4).fillColor(C.ink)
-      .text(meta.c, bx, by + imgH + 15, { width: colW - 4, lineGap: 0.8 });
-    doc.font('Helvetica').fontSize(5.5).fillColor(C.muted)
-      .text('KI-Illustration · Freebuff, 8.12.2026', bx, by + imgH + 33, { width: colW, lineBreak: false });
-
-    console.log('PAGE2_IMG' + meta.n + '_TOP=' + Math.round(by) + ' BOTTOM=' + Math.round(by + imgH + 39));
+    drawClipping(doc, imgs[i], bx, by, cw, ch, angles[i], 1000 + i * 137, meta);
+    const b = rotatedBounds(bx, by, cw, ch, angles[i]);
+    if (b.bottom > maxBottom) maxBottom = b.bottom;
+    if (b.right > maxRight) maxRight = b.right;
+    console.log('PAGE2_CLIP' + meta.n + '_TOP=' + Math.round(b.top) + ' BOTTOM=' + Math.round(b.bottom) +
+      ' LEFT=' + Math.round(b.left) + ' RIGHT=' + Math.round(b.right));
   });
 
   const rows = Math.ceil(IMAGES.length / 2);
-  const gridBottom = gridTop + (rows - 1) * pitch + imgH + 39;
-  const boxY = gridBottom + 16;
-  const boxH = 62;
+  const gridBottom = gridTop + (rows - 1) * pitch + ch;
+  const boxY = gridBottom + 20;
+  const boxH = 54;
 
-  doc.rect(M, boxY, W - 2 * M, boxH).fill('#EAE1CD');
+  doc.rect(M, boxY, W - 2 * M, boxH).fill('#E8DFCB');
   doc.rect(M, boxY, 3, boxH).fill(C.red);
-  doc.font('Helvetica-Bold').fontSize(6.2).fillColor(C.red)
-    .text('HINWEIS ZUR QUELLENKRITIK', M + 12, boxY + 9, { characterSpacing: 1, lineBreak: false });
-  doc.font('Helvetica').fontSize(7.2).fillColor(C.ink)
-    .text('Die Bilder sind keine Quellen: Sie wurden mit KI erzeugt und zeigen mögliche Szenen, keine dokumentierten Ereignisse. Für den Vortrag zählen die belegten Fakten von Seite 1 – Texte, Zahlen und Quellen.', M + 12, boxY + 19, { width: W - 2 * M - 26, lineGap: 1.2 });
+  doc.font('Helvetica-Bold').fontSize(6).fillColor(C.red)
+    .text('HINWEIS ZUR QUELLENKRITIK', M + 12, boxY + 8, { characterSpacing: 1, lineBreak: false });
+  doc.font('Helvetica').fontSize(7).fillColor(C.ink)
+    .text('Die Ausschnitte sind nach Zeitungsart gesetzt, aber keine Zeitungsausschnitte: Die Bilder wurden mit KI erzeugt und zeigen mögliche Szenen, keine dokumentierten Ereignisse. Für den Vortrag zählen die belegten Fakten von Seite 1.', M + 12, boxY + 18, { width: W - 2 * M - 26, lineGap: 1.1 });
 
   const footerTop = H - 40;
   doc.font('Helvetica').fontSize(5.6).fillColor(C.muted)
@@ -222,11 +312,17 @@ function pageTwo(doc, imgs) {
   doc.font('Helvetica-Bold').fontSize(5.6).fillColor(C.muted)
     .text('SEITE 2 · BILDER', 0, footerTop, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
 
+  console.log('PAGE2_CLIP_MAX_BOTTOM=' + Math.round(maxBottom));
+  console.log('PAGE2_CLIP_MAX_RIGHT=' + Math.round(maxRight));
   console.log('PAGE2_GRID_BOTTOM=' + Math.round(gridBottom));
   console.log('PAGE2_BOX_TOP=' + Math.round(boxY));
   console.log('PAGE2_BOX_BOTTOM=' + Math.round(boxY + boxH));
   console.log('PAGE2_FOOTER_TOP=' + Math.round(footerTop));
+  console.log('PAGE2_GAP_CLIP_TO_BOX=' + Math.round(boxY - maxBottom));
   console.log('PAGE2_GAP_BOX_TO_FOOTER=' + Math.round(footerTop - (boxY + boxH)));
+  console.log('PAGE2_CHECK_CLIP_BOX=' + (maxBottom < boxY ? 'OK' : 'OVERLAP'));
+  console.log('PAGE2_CHECK_BOX_FOOTER=' + (boxY + boxH < footerTop ? 'OK' : 'OVERLAP'));
+  console.log('PAGE2_CHECK_RIGHT_MARGIN=' + (maxRight <= W - M + 2 ? 'OK' : 'OVERFLOW'));
 }
 
 async function main() {
