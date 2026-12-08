@@ -13,9 +13,61 @@ const C = {
 
 const UA = 'KrisenjahreSchulprojekt/1.0 (Schulprojekt Geschichte)';
 
-// Stabiler Zweitweg über Special:FilePath, falls upload.wikimedia.org blockt.
-function commonsPath(name) {
-  return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(name) + '?width=900';
+/* ------------------------------------------------------------------ Schriften */
+const FS = 'https://cdn.jsdelivr.net/npm/@fontsource';
+const FONT_FILES = {
+  abril: { file: 'abril.woff', url: FS + '/abril-fatface@5.2.5/files/abril-fatface-latin-400-normal.woff' },
+  oswald4: { file: 'oswald400.woff', url: FS + '/oswald@5.2.5/files/oswald-latin-400-normal.woff' },
+  oswald5: { file: 'oswald500.woff', url: FS + '/oswald@5.2.5/files/oswald-latin-500-normal.woff' },
+  oswald6: { file: 'oswald600.woff', url: FS + '/oswald@5.2.5/files/oswald-latin-600-normal.woff' }
+};
+
+// Fallback bleiben die PDF-Standardschriften, falls ein Font nicht lädt.
+const F = {
+  head: 'Times-Bold', name: 'Times-Bold', label: 'Helvetica-Bold',
+  num: 'Helvetica-Bold', small: 'Helvetica', stamp: 'Helvetica-Bold',
+  row: 'Helvetica-Bold'
+};
+
+async function loadFonts(doc) {
+  const ok = {};
+  for (const key of Object.keys(FONT_FILES)) {
+    const f = FONT_FILES[key];
+    let buf = null;
+    try {
+      const p = path.join(__dirname, 'fonts', f.file);
+      if (fs.existsSync(p)) buf = fs.readFileSync(p);
+    } catch (e) { /* URL versuchen */ }
+    if (!buf) {
+      try {
+        const r = await fetch(f.url, { headers: { 'User-Agent': UA } });
+        if (r.ok) buf = Buffer.from(await r.arrayBuffer());
+      } catch (e) { /* egal */ }
+    }
+    if (!buf) { console.log('FONT_FAIL ' + key); continue; }
+    try {
+      doc.registerFont('F' + key, buf);
+      ok[key] = true;
+      console.log('FONT_OK ' + key + ' ' + buf.length);
+    } catch (e) {
+      console.log('FONT_FAIL ' + key + ' ' + e.message);
+    }
+  }
+  if (ok.abril) { F.head = 'Fabril'; F.name = 'Fabril'; }
+  if (ok.oswald4) F.small = 'Foswald4';
+  if (ok.oswald5) F.label = 'Foswald5';
+  if (ok.oswald6) { F.num = 'Foswald6'; F.stamp = 'Foswald6'; F.row = 'Foswald6'; }
+  console.log('FONTS_OK=' + Object.keys(ok).length + '/' + Object.keys(FONT_FILES).length);
+}
+
+function fitText(doc, font, str, maxW, start, min) {
+  let s = start;
+  doc.font(font).fontSize(s);
+  while (s > min && doc.widthOfString(str) > maxW) {
+    s = Math.round((s - 0.25) * 100) / 100;
+    doc.font(font).fontSize(s);
+  }
+  return s;
 }
 
 /* ------------------------------------------------------------------ Bilder */
@@ -24,35 +76,35 @@ const BILDER = {
     file: 'kapp.jpg',
     url: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Bundesarchiv_Bild_146-1972-033-17%2C_Kapp-Putsch%2C_Panzerfahrzeug%2C_Berlin.jpg',
     kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 146-1972-033-17 (Otto Haeckel)',
-    url2: commonsPath('Bundesarchiv Bild 146-1972-033-17, Kapp-Putsch, Panzerfahrzeug, Berlin.jpg')
+    url2: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent('Bundesarchiv Bild 146-1972-033-17, Kapp-Putsch, Panzerfahrzeug, Berlin.jpg') + '?width=900'
   },
   rathenau: {
     file: 'morde.jpg',
     url: 'https://upload.wikimedia.org/wikipedia/commons/2/22/Bundesarchiv_Bild_183-L40010%2C_Walter_Rathenau.jpg',
     kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 183-L40010', anchor: 0.02,
-    url2: commonsPath('Bundesarchiv Bild 183-L40010, Walter Rathenau.jpg')
+    url2: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent('Bundesarchiv Bild 183-L40010, Walter Rathenau.jpg') + '?width=900'
   },
   ruhr: {
     file: 'ruhr.jpg',
     url: 'https://upload.wikimedia.org/wikipedia/commons/4/4a/Bundesarchiv_Bild_183-R09876%2C_Ruhrbesetzung.jpg',
     kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 183-R09876',
-    url2: commonsPath('Bundesarchiv Bild 183-R09876, Ruhrbesetzung.jpg')
+    url2: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent('Bundesarchiv Bild 183-R09876, Ruhrbesetzung.jpg') + '?width=900'
   },
   geld: {
     file: 'inflation.jpg',
     url: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Bundesarchiv_Bild_102-00104%2C_Inflation%2C_Tapezieren_mit_Geldscheinen.jpg',
     kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 102-00104 (Georg Pahl)', anchor: 0.42,
-    url2: commonsPath('Bundesarchiv Bild 102-00104, Inflation, Tapezieren mit Geldscheinen.jpg')
+    url2: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent('Bundesarchiv Bild 102-00104, Inflation, Tapezieren mit Geldscheinen.jpg') + '?width=900'
   },
   putsch: {
     file: 'putsch.jpg',
     url: 'https://upload.wikimedia.org/wikipedia/commons/8/89/Bundesarchiv_Bild_119-1426%2C_Hitler-Putsch%2C_M%C3%BCnchen%2C_Odeonsplatz.jpg',
     kind: 'ARCHIV', credit: 'Bundesarchiv, Bild 119-1426',
-    url2: commonsPath('Bundesarchiv Bild 119-1426, Hitler-Putsch, München, Odeonsplatz.jpg')
+    url2: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent('Bundesarchiv Bild 119-1426, Hitler-Putsch, München, Odeonsplatz.jpg') + '?width=900'
   },
   kiMorde: {
-    file: null,
-    url: 'https://www.codebuff.com/api/v1/generate-image/68b87661-0f8c-4a6d-af50-e524c85570e3.jpg',
+    file: 'ki_morde.jpg',
+    url: 'https://www.codebuff.com/api/v1/generate-image/dd53aa1e-2fc8-446f-80c8-0114f5be73aa.jpg',
     kind: 'KI', credit: 'KI-Illustration (Freebuff, 2026)'
   }
 };
@@ -67,7 +119,7 @@ async function loadOne(key) {
         const buf = fs.readFileSync(p);
         if (buf.length > 800) { console.log('IMAGE_LOCAL ' + key + ' ' + buf.length); return buf; }
       }
-    } catch (e) { /* fall through to URL */ }
+    } catch (e) { /* URL versuchen */ }
   }
   const sources = [b.url, b.url2].filter(Boolean);
   for (const src of sources) {
@@ -169,10 +221,10 @@ function photoPlate(doc, buf, x, y, w, h, deg, label, anchorY) {
   else missingFrame(doc, -w / 2 + pad, -h / 2 + pad, w - 2 * pad, h - 2 * pad);
   doc.rect(-w / 2, -h / 2, w, h).lineWidth(0.35).strokeColor('#B9AD94').stroke();
   if (label) {
-    doc.font('Helvetica-Bold').fontSize(4.4).fillColor('#FFFFFF');
+    doc.font(F.stamp).fontSize(4.6).fillColor('#FFFFFF');
     const tw = doc.widthOfString(label) + 7;
     doc.rect(-w / 2 + 3, -h / 2 + 3, tw, 7.4).fillOpacity(0.82).fill(C.band);
-    doc.fillOpacity(1).text(label, -w / 2 + 3, -h / 2 + 4.3, { width: tw, align: 'center', lineBreak: false, characterSpacing: 0.6 });
+    doc.fillOpacity(1).text(label, -w / 2 + 3, -h / 2 + 3.4, { width: tw, align: 'center', lineBreak: false, characterSpacing: 0.5 });
   }
   doc.restore();
 }
@@ -209,10 +261,10 @@ function tornBand(doc, x, y, w, h, seed, fill, label, right) {
   doc.save();
   tracePath(doc, pts);
   doc.clip();
-  if (label) doc.font('Helvetica-Bold').fontSize(6.2).fillColor(C.paper)
-    .text(label, x + 11, y + h / 2 - 2.7, { characterSpacing: 1.5, lineBreak: false });
-  if (right) doc.font('Helvetica').fontSize(5.4).fillColor('#E8DFCB')
-    .text(right, x, y + h / 2 - 2.6, { width: w - 11, align: 'right', characterSpacing: 0.7, lineBreak: false });
+  if (label) doc.font(F.label).fontSize(6.4).fillColor(C.paper)
+    .text(label, x + 11, y + h / 2 - 2.9, { characterSpacing: 1.5, lineBreak: false });
+  if (right) doc.font(F.small).fontSize(5.6).fillColor('#E8DFCB')
+    .text(right, x, y + h / 2 - 2.8, { width: w - 11, align: 'right', characterSpacing: 0.9, lineBreak: false });
   doc.restore();
   doc.restore();
 }
@@ -225,16 +277,24 @@ function arrowRight(doc, x, y, len, color, lw) {
   doc.restore();
 }
 
-function arrowDown(doc, x, y, len, color) {
-  doc.save();
-  doc.lineWidth(0.7).strokeColor(color);
-  doc.moveTo(x, y).lineTo(x, y + len - 3).stroke();
-  doc.polygon([x, y + len], [x - 2.1, y + len - 4.6], [x + 2.1, y + len - 4.6]).fill(color);
-  doc.restore();
-}
-
 function hair(doc, x1, x2, y, color, lw) {
   doc.moveTo(x1, y).lineTo(x2, y).lineWidth(lw || 0.5).strokeColor(color).stroke();
+}
+
+// Gummistempel: „geprüft“.
+function drawStamp(doc, x, y, w, h, deg, line1, line2) {
+  doc.save();
+  doc.translate(x + w / 2, y + h / 2);
+  doc.rotate(deg);
+  doc.fillOpacity(0.9);
+  doc.lineWidth(1.5).strokeColor(C.red).rect(-w / 2, -h / 2, w, h).stroke();
+  doc.lineWidth(0.5).rect(-w / 2 + 2.4, -h / 2 + 2.4, w - 4.8, h - 4.8).stroke();
+  doc.font(F.stamp).fontSize(9.4).fillColor(C.red)
+    .text(line1, -w / 2, -h / 2 + 5.2, { width: w, align: 'center', characterSpacing: 1.4, lineBreak: false });
+  doc.font(F.small).fontSize(4.9).fillColor(C.red)
+    .text(line2, -w / 2, -h / 2 + 17, { width: w, align: 'center', characterSpacing: 1.1, lineBreak: false });
+  doc.fillOpacity(1);
+  doc.restore();
 }
 
 /* ------------------------------------------------------------- Seiteninhalt */
@@ -242,35 +302,35 @@ const KRISEN = [
   {
     n: '01', d: '13.–17. MÄRZ 1920', t: 'Kapp-Putsch', img: 'kapp',
     u: 'Offiziere und Freikorps verachten die Republik und fürchten ihre Auflösung; die Reichswehr steht den Putschisten näher als der Regierung.',
-    v: 'Kapp und General von Lüttwitz rufen am 13. März 1920 in Berlin eine neue Regierung aus. Die Regierung flieht, der Generalstreik bricht den Putsch.',
+    v: 'Kapp erklärt sich am 13.\u00A0März\u00A01920 in Berlin zum Reichskanzler, Lüttwitz wird Reichswehrminister. Die Regierung flieht, der Generalstreik bricht den Putsch.',
     f: 'Nach vier Tagen ist der Putsch zu Ende; es folgt der Ruhraufstand. Kurzfristig stärkt die Abwehr die Republik, dauerhaft bleibt die Rechte eine Gefahr.',
     kern: 'Der Putsch scheitert am Generalstreik, nicht an der Reichswehr.'
   },
   {
     n: '02', d: '1919–1922', t: 'Politische Morde', img: 'rathenau',
     u: 'Rechtsradikale Geheimbünde wie die „Organisation Consul“ führen den Kampf gegen die Demokratie mit Attentaten weiter; Waffen und Netzwerke aus der Kriegszeit bestehen fort.',
-    v: 'Attentate auf Matthias Erzberger (1921), Karl Gareis (1921) und Walther Rathenau (1922); die Täter fliehen oder erhalten milde Strafen.',
-    f: 'Republikschutzgesetz 1922. Gumbel zählt 354 politische Morde von rechts – die meisten bleiben ungesühnt.',
+    v: 'Attentate auf Matthias Erzberger (26.\u00A0August\u00A01921), Karl Gareis (9.\u00A0Juni\u00A01921) und Walther Rathenau (24.\u00A0Juni\u00A01922); die Täter fliehen oder erhalten milde Strafen.',
+    f: 'Republikschutzgesetz 21.\u00A0Juli\u00A01922. Gumbel zählt 354 politische Morde von rechts – die meisten bleiben ungesühnt.',
     kern: 'Der Staat schützt sich mit Gesetzen – die Täter kommen milde davon.'
   },
   {
     n: '03', d: 'AB 11. JANUAR 1923', t: 'Ruhrbesetzung', img: 'ruhr',
-    u: 'Das Reich bleibt mit den Reparationen (132 Mrd. Goldmark) im Rückstand; Frankreich und Belgien wollen Kohle und Zahlungen erzwingen.',
-    v: 'Am 11. Januar 1923 besetzen französische und belgische Truppen das Ruhrgebiet. Die Regierung ruft zum passiven Widerstand auf; das Reich bezahlt Streik und Sabotage.',
-    f: 'Der Ruhrkampf lähmt die Wirtschaft und wird mit gedrucktem Geld finanziert. Im September 1923 bricht die Regierung den Widerstand ab.',
+    u: 'Das Reich bleibt mit den Reparationen (132 Mrd. Goldmark, Londoner Ultimatum 1921) im Rückstand; Frankreich und Belgien wollen Kohle und Zahlungen erzwingen.',
+    v: 'Am 11.\u00A0Januar\u00A01923 besetzen französische und belgische Truppen das Ruhrgebiet. Die Regierung ruft zum passiven Widerstand auf; das Reich bezahlt Streik und Sabotage.',
+    f: 'Der Ruhrkampf lähmt die Wirtschaft und wird mit gedrucktem Geld finanziert. Am 26.\u00A0September\u00A01923 bricht die Regierung den Widerstand ab.',
     kern: 'Der Widerstand wird mit der Notenpresse bezahlt – und ruiniert die Mark.'
   },
   {
     n: '04', d: '1923', t: 'Hyperinflation', img: 'geld',
     u: 'Kriegsschulden, Reparationen und der passive Widerstand: Der Staat finanziert sich über immer neue Banknoten statt über Steuern.',
-    v: 'Der Dollar steigt von 18.000 Mark (Januar) auf 4,2 Billionen Mark (20. November); ein Brot kostet 201 Milliarden Mark. Löhne werden täglich ausgezahlt.',
-    f: 'Sparer und Rentner verlieren alles, Schuldner gewinnen. Die Rentenmark (15. November, 1 : 1 Billion) beendet die Inflation.',
+    v: 'Der Dollar steigt von 18.000 Mark (Januar) auf 4,2 Billionen Mark (20.\u00A0November); ein Brot kostet 201 Milliarden Mark. Löhne werden täglich ausgezahlt.',
+    f: 'Sparer und Rentner verlieren alles, Schuldner gewinnen. Die Rentenmark (15.\u00A0November, 1 : 1 Billion) beendet die Inflation.',
     kern: 'Wer spart, verliert alles; wer Schulden hat, gewinnt.'
   },
   {
     n: '05', d: '8./9. NOVEMBER 1923', t: 'Hitlerputsch', img: 'putsch',
     u: 'Die NSDAP will die Republik stürzen; die Krise in Bayern und das Vorbild Mussolinis ermutigen Hitler zum Marsch auf Berlin.',
-    v: 'Am 8. November 1923 ruft Hitler im Bürgerbräukeller die „nationale Revolution“ aus; am 9. November stoppt die Polizei den Marsch zur Feldherrnhalle – 16 Putschisten sterben.',
+    v: 'Am 8.\u00A0November\u00A01923 ruft Hitler im Bürgerbräukeller die „nationale Revolution“ aus; am 9.\u00A0November stoppt die Polizei den Marsch zur Feldherrnhalle – 16 Putschisten und 4 Polizisten sterben.',
     f: 'NSDAP verboten, Hitler fünf Jahre Festungshaft (nach neun Monaten frei). Danach setzt die Partei auf „Legalität“ und Propaganda.',
     kern: 'Der Putsch scheitert – die NSDAP setzt danach auf Propaganda statt Gewalt.'
   }
@@ -298,25 +358,29 @@ function pageOne(doc, imgs) {
   doc.rect(0, 0, W, H).fill(C.paper);
   doc.rect(0, 0, W, 6).fill(C.red);
 
-  doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.red)
-    .text('WEIMARER REPUBLIK · KRISENJAHRE', M, 16, { characterSpacing: 1, lineBreak: false });
-  doc.font('Helvetica').fontSize(6.6).fillColor(C.muted)
-    .text('GESCHICHTE · PLAKAT · 2026', 0, 16, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
+  doc.font(F.label).fontSize(6.8).fillColor(C.red)
+    .text('WEIMARER REPUBLIK · KRISENJAHRE', M, 16, { characterSpacing: 1.4, lineBreak: false });
+  doc.font(F.small).fontSize(6.6).fillColor(C.muted)
+    .text('GESCHICHTE · PLAKAT · 2026', 0, 16.4, { width: W - M, align: 'right', characterSpacing: 1.2, lineBreak: false });
   hair(doc, M, W - M, 29, C.line, 0.6);
 
   /* Kopf */
-  doc.font('Times-Bold').fontSize(39).fillColor(C.ink)
-    .text('Krisenjahre ', M, 34, { lineBreak: false, continued: true });
+  const headSize = fitText(doc, F.head, 'Krisenjahre 1919–1923', CW, 44, 26);
+  const wHead = doc.widthOfString('Krisenjahre ');
+  doc.font(F.head).fontSize(headSize).fillColor(C.ink)
+    .text('Krisenjahre ', M, 33, { lineBreak: false, continued: true });
   doc.fillColor(C.red).text('1919–1923', { lineBreak: false });
-  hair(doc, M, W - M, 86, C.ink, 0.9);
+  const headH = doc.heightOfString('Krisenjahre', { lineBreak: false });
+  const ruleY = 33 + headH + 3;
+  hair(doc, M, W - M, ruleY, C.ink, 1.1);
 
   doc.font('Helvetica').fontSize(8.4).fillColor(C.muted)
     .text('Fünf Krisen brachten die junge Republik an den Rand – jede mit Ursachen, Verlauf und Folgen. '
-      + 'Die Reihenfolge folgt der Chronologie, die roten Pfeile zeigen, wie eine Krise die nächste vorbereitet.',
-      M, 92, { width: 455, lineGap: 1.8 });
+      + 'Die Krisen sind grob chronologisch geordnet, die roten Pfeile zeigen, wie eine Krise die nächste vorbereitet.',
+      M, ruleY + 6, { width: 455, lineGap: 1.8 });
 
   /* Zeitstrahl */
-  const ty = 132;
+  const ty = 134;
   const colW = CW / ZEITSTRAHL.length;
   hair(doc, M, W - M, ty, C.ink, 0.8);
   for (let i = 0; i < ZEITSTRAHL.length - 1; i++) {
@@ -329,51 +393,52 @@ function pageOne(doc, imgs) {
     doc.rotate(45);
     doc.rect(-2.1, -2.1, 4.2, 4.2).fill(C.red);
     doc.restore();
-    doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red)
-      .text(item[0], cx - colW / 2 + 3, ty - 12, { width: colW - 6, align: 'center', characterSpacing: 0.4 });
-    doc.font('Helvetica').fontSize(6.7).fillColor(C.ink)
-      .text(item[1], cx - colW / 2 + 3, ty + 6, { width: colW - 6, align: 'center' });
+    doc.font(F.label).fontSize(5).fillColor(C.red)
+      .text(item[0], cx - colW / 2 + 3, ty - 9.4, { width: colW - 6, align: 'center', characterSpacing: 0.5, lineBreak: false });
+    doc.font('Times-Roman').fontSize(6.9).fillColor(C.ink)
+      .text(item[1], cx - colW / 2 + 3, ty + 5.2, { width: colW - 6, align: 'center' });
   });
 
   /* Matrix */
   let y = 166;
   hair(doc, M, W - M, y, C.line, 0.5);
   y += 5;
-  doc.font('Helvetica-Bold').fontSize(6).fillColor(C.red)
-    .text('DIE FÜNF KRISEN', M, y, { characterSpacing: 1.3, lineBreak: false });
-  doc.font('Helvetica').fontSize(5.4).fillColor(C.muted)
-    .text('PFEILE = WIE EINE KRISE DIE NÄCHSTE VORBEREITET', 0, y + 0.4,
-      { width: W - M, align: 'right', characterSpacing: 0.8, lineBreak: false });
+  doc.font(F.label).fontSize(6.2).fillColor(C.red)
+    .text('DIE FÜNF KRISEN', M, y, { characterSpacing: 1.5, lineBreak: false });
+  doc.font(F.small).fontSize(5.4).fillColor(C.muted)
+    .text('PFEILE = WIE EINE KRISE DIE NÄCHSTE VORBEREITET', 0, y + 0.6,
+      { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
   y += 12;
 
   const gap = 8, cw = 132;
   const xU = M + 104, xV = xU + cw + gap, xF = xV + cw + gap;
-  const xPhoto = M, wPhoto = 96, hPhoto = 46;
+  const xPhoto = M, wPhoto = 96, hPhoto = 44;
   const xText = xU, wText = xF + cw - xU;
 
-  doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red);
-  doc.text('KRISE', xPhoto, y, { characterSpacing: 0.9, lineBreak: false });
-  doc.text('URSACHEN', xU, y, { characterSpacing: 0.9, lineBreak: false });
-  doc.text('VERLAUF', xV, y, { characterSpacing: 0.9, lineBreak: false });
-  doc.text('FOLGEN', xF, y, { characterSpacing: 0.9, lineBreak: false });
+  doc.font(F.label).fontSize(5.5).fillColor(C.red);
+  doc.text('KRISE', xPhoto, y, { characterSpacing: 1, lineBreak: false });
+  doc.text('URSACHEN', xU, y, { characterSpacing: 1, lineBreak: false });
+  doc.text('VERLAUF', xV, y, { characterSpacing: 1, lineBreak: false });
+  doc.text('FOLGEN', xF, y, { characterSpacing: 1, lineBreak: false });
   y += 8;
   hair(doc, M, W - M, y - 1, C.ink, 0.7);
   y += 4;
 
   const angles = [-0.7, 0.6, -0.5, 0.8, -0.6];
-  const rowTops = [];
 
   KRISEN.forEach(function (c, idx) {
-    rowTops.push(y);
     const b = BILDER[c.img];
+    if (idx > 0) hair(doc, xPhoto, W - M, y - 5.5, C.line, 0.4);
     photoPlate(doc, imgs[c.img], xPhoto, y, wPhoto, hPhoto, angles[idx], b && b.kind === 'ARCHIV' ? 'ARCHIV' : 'KI', b ? b.anchor : 0.5);
-    doc.font('Times-Bold').fontSize(11.2).fillColor(C.ink)
-      .text(c.t, xPhoto, y + hPhoto + 4, { width: wPhoto });
-    const nameH = doc.heightOfString(c.t, { width: wPhoto });
+
+    const nameStr = c.t.toUpperCase();
+    doc.font(F.row).fontSize(11.2).fillColor(C.ink)
+      .text(nameStr, xPhoto, y + hPhoto + 3.4, { width: wPhoto + 8, characterSpacing: 0.2, lineBreak: false });
+    const nameH = doc.heightOfString(nameStr, { width: wPhoto + 8, lineBreak: false });
     const dateStr = c.n + ' · ' + c.d;
-    doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red)
-      .text(dateStr, xPhoto, y + hPhoto + 4 + nameH + 1.5, { width: wPhoto, characterSpacing: 0.3 });
-    const dateH = doc.heightOfString(dateStr, { width: wPhoto, characterSpacing: 0.3 });
+    doc.font(F.label).fontSize(5.3).fillColor(C.red)
+      .text(dateStr, xPhoto, y + hPhoto + 4 + nameH + 1.5, { width: wPhoto, characterSpacing: 0.4 });
+    const dateH = doc.heightOfString(dateStr, { width: wPhoto, characterSpacing: 0.4 });
 
     const parts = [['URSACHEN', c.u, xU], ['VERLAUF', c.v, xV], ['FOLGEN', c.f, xF]];
     let maxH = 0;
@@ -385,19 +450,19 @@ function pageOne(doc, imgs) {
     });
 
     arrowRight(doc, xText, y + maxH + 7.4, 9, C.red, 0.6);
-    doc.font('Times-Italic').fontSize(7.4).fillColor(C.red)
+    doc.font('Times-Italic').fontSize(7.5).fillColor(C.red)
       .text(c.kern, xText + 13, y + maxH + 4, { width: wText - 13, lineGap: 0.8 });
     const kernH = doc.heightOfString(c.kern, { width: wText - 13, lineGap: 0.8 });
 
     const textH = maxH + 4 + kernH;
     const leftH = hPhoto + 4 + nameH + 1.5 + dateH;
-    const rowH = Math.max(leftH, textH) + 10;
+    const rowH = Math.max(leftH, textH) + 8;
     log.push('ROW' + c.n + ' textH=' + Math.round(textH) + ' leftH=' + Math.round(leftH) + ' rowH=' + Math.round(rowH));
     y += rowH;
 
     if (idx < LINKS.length) {
       doc.save();
-      doc.font('Helvetica-Oblique').fontSize(6.3).fillColor(C.red)
+      doc.font('Times-Italic').fontSize(6.5).fillColor(C.red)
         .text(LINKS[idx], xText, y - 6, { width: wText, lineBreak: false });
       doc.restore();
       y += 11;
@@ -409,80 +474,81 @@ function pageOne(doc, imgs) {
 
   /* Zahlenband */
   let by = matrixBottom + 10;
-  tornBand(doc, M, by, CW, 15, 4711, C.band, 'DER ABSTURZ IN ZAHLEN', 'LOGARITHMISCHE SKALA · ALLE WERTE BELEGT');
+  tornBand(doc, M, by, CW, 15, 4711, C.band, 'DER ABSTURZ IN ZAHLEN', 'LOGARITHMISCHE SKALA · ALLE WERTE GEPRÜFT');
   by += 24;
   const numTop = by;
 
   const tX = M, tW = 330;
-  const cDate = 62, cBrot = 128, cDollar = tW - cDate - cBrot;
+  const cDate = 66, cBrot = 126, cDollar = tW - cDate - cBrot;
   const xBrot = tX + cDate, xDollar = tX + cDate + cBrot;
-  doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red);
-  doc.text('DATUM (BERLIN)', tX, by, { characterSpacing: 0.7, lineBreak: false });
-  doc.text('BROT', xBrot, by, { characterSpacing: 0.7, lineBreak: false });
-  doc.text('1 US-DOLLAR', xDollar, by, { characterSpacing: 0.7, lineBreak: false });
+  doc.font(F.label).fontSize(5.5).fillColor(C.red);
+  doc.text('DATUM (BERLIN)', tX, by, { characterSpacing: 0.9, lineBreak: false });
+  doc.text('BROT', xBrot, by, { characterSpacing: 0.9, lineBreak: false });
+  doc.text('1 US-DOLLAR', xDollar, by, { characterSpacing: 0.9, lineBreak: false });
   by += 9;
   hair(doc, tX, tX + tW, by - 2, C.line, 0.6);
 
-  const MIN = 0.8, MAX = 4.2e12;
-  const LOGMIN = Math.log10(MIN), LOGMAX = Math.log10(MAX);
+  const LOGMIN = Math.log10(0.8), LOGMAX = Math.log10(4.2e12);
   function barWidth(v, w) {
     return Math.max(1.4, w * (Math.log10(v) - LOGMIN) / (LOGMAX - LOGMIN));
   }
   const rows = [
-    ['Januar 1919', '0,80 Mark', 0.8, '–', 0],
+    ['Dez. 1919', '0,80 Mark', 0.8, '–', 0],
     ['Januar 1923', '250 Mark', 250, '18.000 Mark', 18000],
     ['20. Nov. 1923', '201 Mrd. Mark', 201e9, '4,2 Bio. Mark', 4.2e12]
   ];
   rows.forEach(function (r) {
-    doc.rect(xBrot + 60, by + 1.1, 58, 3.4).fill('#DCD0B6');
-    doc.rect(xDollar + 60, by + 1.1, cDollar - 62, 3.4).fill('#DCD0B6');
-    doc.font('Helvetica').fontSize(6.6).fillColor(C.ink).text(r[0], tX, by, { width: cDate, lineBreak: false });
-    doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.ink).text(r[1], xBrot, by, { width: 58, lineBreak: false });
-    doc.rect(xBrot + 60, by + 1.1, barWidth(r[2], 58), 3.4).fill(C.red);
+    doc.rect(xBrot + 58, by + 1.1, 58, 3.4).fill('#DCD0B6');
+    doc.rect(xDollar + 58, by + 1.1, cDollar - 60, 3.4).fill('#DCD0B6');
+    doc.font(F.small).fontSize(6.8).fillColor(C.ink).text(r[0], tX, by, { width: cDate, lineBreak: false });
+    doc.font(F.num).fontSize(7.4).fillColor(C.ink).text(r[1], xBrot, by - 0.4, { width: 56, lineBreak: false });
+    doc.rect(xBrot + 58, by + 1.1, barWidth(r[2], 58), 3.4).fill(C.red);
     if (r[4]) {
-      doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.ink).text(r[3], xDollar, by, { width: 58, lineBreak: false });
-      doc.rect(xDollar + 60, by + 1.1, barWidth(r[4], cDollar - 62), 3.4).fill(C.ink);
+      doc.font(F.num).fontSize(7.4).fillColor(C.ink).text(r[3], xDollar, by - 0.4, { width: 56, lineBreak: false });
+      doc.rect(xDollar + 58, by + 1.1, barWidth(r[4], cDollar - 60), 3.4).fill(C.ink);
     } else {
-      doc.font('Helvetica').fontSize(6.6).fillColor(C.muted).text(r[3], xDollar, by, { width: 58, lineBreak: false });
+      doc.font(F.small).fontSize(6.8).fillColor(C.muted).text(r[3], xDollar, by, { width: 56, lineBreak: false });
     }
     by += 11;
     hair(doc, tX, tX + tW, by - 3, C.soft, 0.4);
   });
-  doc.font('Helvetica').fontSize(5.1).fillColor(C.muted)
-    .text('Preise: Deutscher Bundestag, „Hyperinflation 1923“ · Kurs: Bundesarchiv/LeMO. Balkenlänge = Zehnerpotenzen, nicht der Betrag.', tX, by, { width: tW, lineGap: 0.8 });
+  const bandNote = 'Preise: Deutscher Bundestag, „Hyperinflation 1923“ (Brot Dez. 1919 / Jan. 1923 / Nov. 1923) · Kurse: Deutsche Bundesbank. Balkenlänge = Zehnerpotenzen.';
+  doc.font('Helvetica').fontSize(5.1).fillColor(C.muted).text(bandNote, tX, by, { width: tW, lineGap: 0.8 });
+  const noteH = doc.heightOfString(bandNote, { width: tW, lineGap: 0.8 });
 
   /* Gewalt-Balken */
   const gX = M + 348, gW = CW - 348;
-  doc.font('Helvetica-Bold').fontSize(5.3).fillColor(C.red)
-    .text('POLITISCHE MORDE 1919–1922', gX, numTop, { characterSpacing: 0.7, lineBreak: false });
+  doc.font(F.label).fontSize(5.5).fillColor(C.red)
+    .text('POLITISCHE MORDE 1919–1922', gX, numTop, { characterSpacing: 0.9, lineBreak: false });
   const gTop = numTop + 10;
   const barMax = gW - 56;
-  doc.font('Helvetica').fontSize(6.2).fillColor(C.ink).text('rechts', gX, gTop - 1, { width: 30, lineBreak: false });
+  doc.font(F.small).fontSize(6.4).fillColor(C.ink).text('rechts', gX, gTop - 1, { width: 30, lineBreak: false });
   doc.rect(gX + 30, gTop, barMax * 0.98, 4.6).fill(C.red);
-  doc.font('Helvetica-Bold').fontSize(6.4).fillColor(C.ink)
-    .text('354', gX + 30 + barMax * 0.98 + 4, gTop - 1.4, { lineBreak: false });
-  doc.font('Helvetica').fontSize(6.2).fillColor(C.ink).text('links', gX, gTop + 10, { width: 30, lineBreak: false });
+  doc.font(F.num).fontSize(7.2).fillColor(C.ink)
+    .text('354', gX + 30 + barMax * 0.98 + 4, gTop - 1.8, { lineBreak: false });
+  doc.font(F.small).fontSize(6.4).fillColor(C.ink).text('links', gX, gTop + 10, { width: 30, lineBreak: false });
   doc.rect(gX + 30, gTop + 11, Math.max(2, barMax * 0.98 * 22 / 354), 4.6).fill(C.muted);
-  doc.font('Helvetica-Bold').fontSize(6.4).fillColor(C.ink)
-    .text('22', gX + 30 + Math.max(2, barMax * 0.98 * 22 / 354) + 4, gTop + 9.6, { lineBreak: false });
+  doc.font(F.num).fontSize(7.2).fillColor(C.ink)
+    .text('22', gX + 30 + Math.max(2, barMax * 0.98 * 22 / 354) + 4, gTop + 9.2, { lineBreak: false });
   doc.font('Helvetica').fontSize(5.6).fillColor(C.muted)
-    .text('E. J. Gumbel zählte für 1919–1922 354 Morde von rechts und 22 von links. Die meisten Täter blieben straffrei.', gX, gTop + 21, { width: gW, lineGap: 0.9 });
+    .text('E. J. Gumbel zählte für 1919–1922 354 Morde von rechts und 22 von links; 326 blieben ungesühnt.', gX, gTop + 21, { width: gW, lineGap: 0.9 });
 
-  const bandBottom = Math.max(by + 10, gTop + 34);
-  doc.font('Times-Italic').fontSize(9.4).fillColor(C.ink)
+  const bandBottom = Math.max(by + noteH + 12, gTop + 36);
+  doc.font('Times-Italic').fontSize(9.6).fillColor(C.ink)
     .text('Vier Jahre Krise – die Republik steht noch, aber sie hat zwei Minister und das Vertrauen der Sparer verloren.',
       M, bandBottom + 6, { width: CW, lineGap: 1 });
 
   /* Fuß */
-  const footY = H - 52;
+  const footY = H - 46;
   hair(doc, M, W - M, footY - 6, C.line, 0.5);
   doc.font('Helvetica').fontSize(5.2).fillColor(C.muted)
-    .text('Quellen: Deutscher Bundestag, „Hyperinflation 1923“ · Deutsches Historisches Museum, LeMO · E. J. Gumbel, „Vier Jahre politischer Mord“ (1922) · Bundesarchiv, Akten der Reichskanzlei. Alle Links: krisenjahre-1919-1923.onrender.com',
+    .text('Quellen: Deutscher Bundestag, „Hyperinflation 1923“ · Deutsches Historisches Museum, LeMO · Historisches Lexikon Bayerns · Bundesarchiv (Bild 146-1972-033-17, 183-L40010, 183-R09876, 102-00104, 119-1426, CC BY-SA 3.0 DE) · E. J. Gumbel, „Vier Jahre politischer Mord“ (1922). Alle Links: krisenjahre-1919-1923.onrender.com',
       M, footY, { width: 318, lineGap: 1.1 });
-  doc.font('Helvetica').fontSize(5.2).fillColor(C.muted)
-    .text('Bilder: Bundesarchiv, CC BY-SA 3.0 DE – Nachweis auf Seite 2.', 0, footY, { width: W - M, align: 'right', lineGap: 1.1 });
+  doc.font(F.small).fontSize(5.4).fillColor(C.muted)
+    .text('BILDER: ARCHIV + KI · NACHWEIS SEITE 2', 0, footY, { width: W - M, align: 'right', characterSpacing: 0.8, lineGap: 1.1 });
 
   const contentBottom = bandBottom + 20;
+  console.log('PAGE1_HEAD_SIZE=' + headSize);
   console.log('PAGE1_MATRIX_BOTTOM=' + Math.round(matrixBottom));
   console.log('PAGE1_BAND_BOTTOM=' + Math.round(bandBottom));
   console.log('PAGE1_CONTENT_BOTTOM=' + Math.round(contentBottom));
@@ -505,7 +571,6 @@ function drawClipping(doc, buf, x, y, w, h, deg, seed, meta, opt) {
   doc.translate(x, y);
   doc.rotate(deg);
 
-  // Schatten in drei Stufen
   doc.save();
   doc.translate(2.0, 3.0);
   tracePath(doc, pts);
@@ -517,11 +582,9 @@ function drawClipping(doc, buf, x, y, w, h, deg, seed, meta, opt) {
   doc.fillOpacity(0.08).fill('#241E17');
   doc.restore();
 
-  // Papier
   tracePath(doc, pts);
   doc.fill(C.paper2);
 
-  // Deckelkante: leicht dunkler Saum, damit der Riss sichtbar wird
   tracePath(doc, pts);
   doc.save();
   doc.fillOpacity(0.55).lineWidth(0.8).strokeColor('#C6B596').stroke();
@@ -531,40 +594,36 @@ function drawClipping(doc, buf, x, y, w, h, deg, seed, meta, opt) {
   tracePath(doc, pts);
   doc.clip();
 
-  // feine Faser-Kante innen
   tracePath(doc, pts);
   doc.lineWidth(1.2).strokeColor('#EFE4CC').stroke();
 
-  // Bild
   doc.rect(padx, padt, iw, ih).fill(C.imgBg);
   if (buf) drawCover(doc, buf, padx, padt, iw, ih);
   else missingFrame(doc, padx, padt, iw, ih);
   doc.rect(padx, padt, iw, ih).lineWidth(0.4).strokeColor('#8F8267').stroke();
   doc.rect(padx - 1.6, padt - 1.6, iw + 3.2, ih + 3.2).lineWidth(0.5).strokeColor('#D9CBB0').stroke();
 
-  // Stempel
   const stampTxt = meta.kind === 'KI' ? 'KI-BILD' : 'ARCHIV';
-  doc.font('Helvetica-Bold').fontSize(5.2).fillColor('#FFFFFF');
+  doc.font(F.stamp).fontSize(5.4).fillColor('#FFFFFF');
   const sw = doc.widthOfString(stampTxt) + 10;
   const sx = padx + iw - sw - 4;
   doc.rect(sx, padt + 4, sw, 9.5).fillOpacity(0.9).fill(meta.kind === 'KI' ? C.red : C.band);
-  doc.fillOpacity(1).text(stampTxt, sx, padt + 6, { width: sw, align: 'center', characterSpacing: 0.8, lineBreak: false });
+  doc.fillOpacity(1).text(stampTxt, sx, padt + 5.6, { width: sw, align: 'center', characterSpacing: 0.8, lineBreak: false });
 
-  // Textteil
   let ty = padt + ih + 9;
-  doc.font('Helvetica-Bold').fontSize(5.2).fillColor(C.red)
-    .text('NR. ' + meta.n + ' · ' + meta.d, padx + 3, ty, { characterSpacing: 0.6, lineBreak: false });
-  ty += 7.5;
-  doc.font('Times-Bold').fontSize(meta.big ? 14 : 12).fillColor(C.ink)
+  doc.font(F.label).fontSize(5.4).fillColor(C.red)
+    .text('NR. ' + meta.n + ' · ' + meta.d, padx + 3, ty, { characterSpacing: 0.8, lineBreak: false });
+  ty += 7.8;
+  const tSize = fitText(doc, F.name, meta.t, iw - 6, meta.big ? 15 : 13, 8);
+  doc.font(F.name).fontSize(tSize).fillColor(C.ink)
     .text(meta.t, padx + 3, ty, { width: iw - 6, lineBreak: false });
-  ty += meta.big ? 16 : 14;
-  doc.font('Helvetica').fontSize(meta.big ? 6.8 : 6.4).fillColor(C.muted)
+  ty += meta.big ? 17 : 15;
+  doc.font('Times-Roman').fontSize(meta.big ? 7.4 : 6.9).fillColor(C.muted)
     .text(meta.c, padx + 3, ty, { width: iw - 6, lineGap: 1 });
   ty += doc.heightOfString(meta.c, { width: iw - 6, lineGap: 1 }) + 4;
-  doc.font('Helvetica').fontSize(4.8).fillColor(C.muted)
+  doc.font(F.small).fontSize(4.9).fillColor(C.muted)
     .text(meta.credit, padx + 3, ty, { width: iw - 6, lineBreak: false });
 
-  // Papierfasern an der Reißkante
   for (let i = 0; i < 14; i++) {
     const p = pts[Math.floor(rnd() * pts.length)];
     const a = rnd() * Math.PI * 2;
@@ -582,24 +641,27 @@ function pageTwo(doc, imgs) {
   doc.rect(0, 0, W, H).fill(C.paper);
   doc.rect(0, 0, W, 6).fill(C.red);
 
-  doc.font('Helvetica-Bold').fontSize(6.6).fillColor(C.red)
-    .text('FORTSETZUNG VON SEITE 1', M, 16, { characterSpacing: 1, lineBreak: false });
-  doc.font('Helvetica').fontSize(6.6).fillColor(C.muted)
-    .text('DIE KRISEN IM BILD · 1919–1923', 0, 16, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
+  doc.font(F.label).fontSize(6.8).fillColor(C.red)
+    .text('FORTSETZUNG VON SEITE 1', M, 16, { characterSpacing: 1.4, lineBreak: false });
+  doc.font(F.small).fontSize(6.6).fillColor(C.muted)
+    .text('DIE KRISEN IM BILD · 1919–1923', 0, 16.4, { width: W - M, align: 'right', characterSpacing: 1.2, lineBreak: false });
   hair(doc, M, W - M, 29, C.line, 0.6);
 
-  doc.font('Times-Bold').fontSize(30).fillColor(C.ink).text('Die Krisen im Bild', M, 38, { lineBreak: false });
+  const tSize = fitText(doc, F.head, 'Die Krisen im Bild', 320, 32, 20);
+  doc.font(F.head).fontSize(tSize).fillColor(C.ink).text('Die Krisen im Bild', M, 36, { lineBreak: false });
   doc.font('Helvetica').fontSize(7.6).fillColor(C.muted)
     .text('Vier Archivfotos aus dem Bundesarchiv und eine KI-Illustration – als Zeitungsausschnitte aufs Papier gelegt. '
       + 'Was diese Bilder zeigen und was nicht, steht im Kasten unten.', M, 76, { width: 470, lineGap: 1.6 });
   hair(doc, M, W - M, 100, C.ink, 0.9);
+
+  drawStamp(doc, 452, 40, 92, 29, -7, 'GEPRÜFT', '8. DEZ. 2026 · QUELLEN');
 
   const clippings = [
     { n: '01', t: 'Kapp-Putsch', d: 'MÄRZ 1920', img: 'kapp', kind: 'ARCHIV',
       c: 'Panzerwagen der Putschisten in Berlin, März 1920.',
       credit: 'Bundesarchiv, Bild 146-1972-033-17 (Otto Haeckel)' },
     { n: '02', t: 'Politische Morde', d: '1919–1922', img: 'kiMorde', kind: 'KI',
-      c: 'Rekonstruktion: ein Attentat auf einen Politiker der Republik.',
+      c: 'Rekonstruktion eines Attentats: Schüsse auf offener Straße, Berlin 1922.',
       credit: 'KI-Illustration (Freebuff, 2026)' },
     { n: '03', t: 'Ruhrbesetzung', d: 'AB 1923', img: 'ruhr', kind: 'ARCHIV',
       c: 'Französische Besatzungssoldaten im Ruhrgebiet, 1923.',
@@ -627,12 +689,11 @@ function pageTwo(doc, imgs) {
     if (cx + hw > maxRight) maxRight = cx + hw;
   });
 
-  // Breiter Ausschnitt: Hitlerputsch
   const wideY = gridTop + 2 * pitch - 8;
   const wideH = 170;
   const wideMeta = {
     n: '05', t: 'Hitlerputsch', d: '8./9. NOVEMBER 1923', img: 'putsch', kind: 'ARCHIV', big: true,
-    c: 'Odeonsplatz in München: Nach dem Zusammenstoß am 9. November 1923. Die gedruckte Zeile im Bild gehört zum historischen Abdruck.',
+    c: 'Odeonsplatz in München: Nach dem Zusammenstoß am 9.\u00A0November\u00A01923. Die gedruckte Zeile im Bild gehört zum historischen Abdruck.',
     credit: 'Bundesarchiv, Bild 119-1426'
   };
   drawClipping(doc, imgs.putsch, M, wideY, CW, wideH, -0.5, 2777, wideMeta, { photoH: 88, padTop: 8 });
@@ -642,8 +703,8 @@ function pageTwo(doc, imgs) {
   const boxH = 58;
   doc.rect(M, boxY, CW, boxH).fill(C.tint);
   doc.rect(M, boxY, 3, boxH).fill(C.red);
-  doc.font('Helvetica-Bold').fontSize(5.9).fillColor(C.red)
-    .text('HINWEIS ZUR QUELLENKRITIK', M + 12, boxY + 8, { characterSpacing: 1.1, lineBreak: false });
+  doc.font(F.label).fontSize(6.1).fillColor(C.red)
+    .text('HINWEIS ZUR QUELLENKRITIK', M + 12, boxY + 8, { characterSpacing: 1.2, lineBreak: false });
   doc.font('Helvetica').fontSize(6.8).fillColor(C.ink)
     .text('Die Archivfotos sind zeitgenössische Aufnahmen, aber Ausschnitte ohne Zusammenhang: Wer, wo, wann – das steht nur in der Bildunterschrift. '
       + 'Die KI-Illustration ist eine Rekonstruktion und kein Beweis. Beim fünften Ausschnitt gehört die eingedruckte Bildzeile zum historischen Abdruck der 1930er-Jahre. Für den Vortrag zählen die belegten Fakten von Seite 1.',
@@ -654,7 +715,7 @@ function pageTwo(doc, imgs) {
   doc.font('Helvetica').fontSize(5.1).fillColor(C.muted)
     .text('Bildnachweis: Bundesarchiv, Bild 146-1972-033-17 (Otto Haeckel) · Bild 183-R09876 · Bild 102-00104 (Georg Pahl) · Bild 119-1426 – alle CC BY-SA 3.0 DE (creativecommons.org/licenses/by-sa/3.0/de/), beschnitten und als Ausschnitte montiert. KI-Illustration: Freebuff, 8. Dezember 2026.',
       M, footY, { width: 430, lineGap: 1.1 });
-  doc.font('Helvetica-Bold').fontSize(5.1).fillColor(C.muted)
+  doc.font(F.small).fontSize(5.4).fillColor(C.muted)
     .text('SEITE 2 · BILDER', 0, footY, { width: W - M, align: 'right', characterSpacing: 1, lineBreak: false });
 
   console.log('PAGE2_CLIP_MAX_BOTTOM=' + Math.round(maxBottom));
@@ -669,7 +730,6 @@ function pageTwo(doc, imgs) {
 
 /* --------------------------------------------------------------------- Main */
 async function main() {
-  const imgs = await loadImages();
   const doc = new PDFDocument({
     size: 'A4', margin: 0, bufferPages: true,
     info: {
@@ -679,6 +739,8 @@ async function main() {
     }
   });
   doc.pipe(fs.createWriteStream('plakat.pdf'));
+  await loadFonts(doc);
+  const imgs = await loadImages();
   pageOne(doc, imgs);
   pageTwo(doc, imgs);
   const range = doc.bufferedPageRange();
