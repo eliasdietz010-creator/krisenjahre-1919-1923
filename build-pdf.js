@@ -474,7 +474,7 @@ function pageOne(doc, imgs) {
 
   /* Zahlenband */
   let by = matrixBottom + 10;
-  tornBand(doc, M, by, CW, 15, 4711, C.band, 'DER ABSTURZ IN ZAHLEN', 'LOGARITHMISCHE SKALA · ALLE WERTE GEPRÜFT');
+  tornBand(doc, M, by, CW, 15, 4711, C.band, 'DER ABSTURZ IN ZAHLEN', 'ALLE WERTE GEPRÜFT · BROT LOGARITHMISCH');
 
   /* Drei Schaubilder: Balken, Kurve, Punkte */
   const numTop = by + 24;
@@ -506,12 +506,13 @@ function pageOne(doc, imgs) {
   doc.font(F.label).fontSize(5.5).fillColor(C.red)
     .text('1 US-DOLLAR', bX, numTop, { characterSpacing: 0.9, lineBreak: false });
   doc.font(F.small).fontSize(4.6).fillColor(C.muted)
-    .text('LOG-SKALA', 0, numTop + 0.7, { width: bX + bW, align: 'right', characterSpacing: 0.8, lineBreak: false });
+    .text('0 – 4,2 BIO. MARK', 0, numTop + 0.7, { width: bX + bW, align: 'right', characterSpacing: 0.8, lineBreak: false });
   hair(doc, bX, bX + bW, numTop + 8.5, C.line, 0.5);
-  const kTop = numTop + 12, kH = 22, kMin = 4, kMax = 14.4;
-  function kursY(v) { return kTop + kH - (Math.log10(v) - kMin) / (kMax - kMin) * kH; }
+  const kTop = numTop + 12, kH = 22, kMax = 4.2e12;
+  function kursY(v) { return kTop + kH - Math.max(0.7, v / kMax * kH); }
+  hair(doc, bX, bX + bW, kTop, C.soft, 0.4);
   hair(doc, bX, bX + bW, kTop + kH, C.line, 0.5);
-  const kurs = [[bX + 4, 18000], [bX + 100, 6.3e11], [bX + 191, 4.2e12]];
+  const kurs = [[bX + 4, 18000], [bX + 100, 6.3e11], [bX + bW - 3, 4.2e12]];
   doc.lineWidth(1).strokeColor(C.red);
   doc.moveTo(kurs[0][0], kursY(kurs[0][1]));
   doc.lineTo(kurs[1][0], kursY(kurs[1][1]));
