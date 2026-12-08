@@ -475,65 +475,80 @@ function pageOne(doc, imgs) {
   /* Zahlenband */
   let by = matrixBottom + 10;
   tornBand(doc, M, by, CW, 15, 4711, C.band, 'DER ABSTURZ IN ZAHLEN', 'LOGARITHMISCHE SKALA · ALLE WERTE GEPRÜFT');
-  by += 24;
-  const numTop = by;
 
-  const tX = M, tW = 330;
-  const cDate = 66, cBrot = 126, cDollar = tW - cDate - cBrot;
-  const xBrot = tX + cDate, xDollar = tX + cDate + cBrot;
-  doc.font(F.label).fontSize(5.5).fillColor(C.red);
-  doc.text('DATUM (BERLIN)', tX, by, { characterSpacing: 0.9, lineBreak: false });
-  doc.text('BROT', xBrot, by, { characterSpacing: 0.9, lineBreak: false });
-  doc.text('1 US-DOLLAR', xDollar, by, { characterSpacing: 0.9, lineBreak: false });
-  by += 9;
-  hair(doc, tX, tX + tW, by - 2, C.line, 0.6);
+  /* Drei Schaubilder: Balken, Kurve, Punkte */
+  const numTop = by + 24;
 
-  const LOGMIN = Math.log10(0.8), LOGMAX = Math.log10(4.2e12);
-  function barWidth(v, w) {
-    return Math.max(1.4, w * (Math.log10(v) - LOGMIN) / (LOGMAX - LOGMIN));
-  }
-  const rows = [
-    ['Dez. 1919', '0,80 Mark', 0.8, '–', 0],
-    ['Januar 1923', '250 Mark', 250, '18.000 Mark', 18000],
-    ['20. Nov. 1923', '201 Mrd. Mark', 201e9, '4,2 Bio. Mark', 4.2e12]
-  ];
-  rows.forEach(function (r) {
-    doc.rect(xBrot + 58, by + 1.1, 58, 3.4).fill('#DCD0B6');
-    doc.rect(xDollar + 58, by + 1.1, cDollar - 60, 3.4).fill('#DCD0B6');
-    doc.font(F.small).fontSize(6.8).fillColor(C.ink).text(r[0], tX, by, { width: cDate, lineBreak: false });
-    doc.font(F.num).fontSize(7.4).fillColor(C.ink).text(r[1], xBrot, by - 0.4, { width: 56, lineBreak: false });
-    doc.rect(xBrot + 58, by + 1.1, barWidth(r[2], 58), 3.4).fill(C.red);
-    if (r[4]) {
-      doc.font(F.num).fontSize(7.4).fillColor(C.ink).text(r[3], xDollar, by - 0.4, { width: 56, lineBreak: false });
-      doc.rect(xDollar + 58, by + 1.1, barWidth(r[4], cDollar - 60), 3.4).fill(C.ink);
-    } else {
-      doc.font(F.small).fontSize(6.8).fillColor(C.muted).text(r[3], xDollar, by, { width: 56, lineBreak: false });
-    }
-    by += 11;
-    hair(doc, tX, tX + tW, by - 3, C.soft, 0.4);
-  });
-  const bandNote = 'Preise: Deutscher Bundestag, „Hyperinflation 1923“ (Brot Dez. 1919 / Jan. 1923 / Nov. 1923) · Kurse: Deutsche Bundesbank. Balkenlänge = Zehnerpotenzen.';
-  doc.font('Helvetica').fontSize(5.1).fillColor(C.muted).text(bandNote, tX, by, { width: tW, lineGap: 0.8 });
-  const noteH = doc.heightOfString(bandNote, { width: tW, lineGap: 0.8 });
-
-  /* Gewalt-Balken */
-  const gX = M + 348, gW = CW - 348;
+  // A - Brotpreis, logarithmische Balken
+  const aX = M, aW = 176;
   doc.font(F.label).fontSize(5.5).fillColor(C.red)
-    .text('POLITISCHE MORDE 1919–1922', gX, numTop, { characterSpacing: 0.9, lineBreak: false });
-  const gTop = numTop + 10;
-  const barMax = gW - 56;
-  doc.font(F.small).fontSize(6.4).fillColor(C.ink).text('rechts', gX, gTop - 1, { width: 30, lineBreak: false });
-  doc.rect(gX + 30, gTop, barMax * 0.98, 4.6).fill(C.red);
-  doc.font(F.num).fontSize(7.2).fillColor(C.ink)
-    .text('354', gX + 30 + barMax * 0.98 + 4, gTop - 1.8, { lineBreak: false });
-  doc.font(F.small).fontSize(6.4).fillColor(C.ink).text('links', gX, gTop + 10, { width: 30, lineBreak: false });
-  doc.rect(gX + 30, gTop + 11, Math.max(2, barMax * 0.98 * 22 / 354), 4.6).fill(C.muted);
-  doc.font(F.num).fontSize(7.2).fillColor(C.ink)
-    .text('22', gX + 30 + Math.max(2, barMax * 0.98 * 22 / 354) + 4, gTop + 9.2, { lineBreak: false });
-  doc.font('Helvetica').fontSize(5.6).fillColor(C.muted)
-    .text('E. J. Gumbel zählte für 1919–1922 354 Morde von rechts und 22 von links; 326 blieben ungesühnt.', gX, gTop + 21, { width: gW, lineGap: 0.9 });
+    .text('BROT (BERLIN)', aX, numTop, { characterSpacing: 0.9, lineBreak: false });
+  doc.font(F.small).fontSize(4.6).fillColor(C.muted)
+    .text('LOG-SKALA', 0, numTop + 0.7, { width: aX + aW, align: 'right', characterSpacing: 0.8, lineBreak: false });
+  hair(doc, aX, aX + aW, numTop + 8.5, C.line, 0.5);
+  const aLogMin = Math.log10(0.1), aLogMax = Math.log10(201e9);
+  const brotRows = [
+    ['Dez. 1919', '0,80 Mark', 0.8],
+    ['Januar 1923', '250 Mark', 250],
+    ['20. Nov. 1923', '201 Mrd.', 201e9]
+  ];
+  brotRows.forEach(function (r, i) {
+    const ry = numTop + 12.5 + i * 11;
+    doc.font(F.small).fontSize(6.2).fillColor(C.ink).text(r[0], aX, ry, { width: 54, lineBreak: false });
+    doc.font(F.num).fontSize(6.8).fillColor(C.ink).text(r[1], aX + 56, ry - 0.2, { width: 58, lineBreak: false });
+    doc.rect(aX + 116, ry + 1.2, 58, 3.2).fill('#DCD0B6');
+    const bw = Math.max(1.2, 58 * (Math.log10(r[2]) - aLogMin) / (aLogMax - aLogMin));
+    doc.rect(aX + 116, ry + 1.2, bw, 3.2).fill(C.red);
+  });
 
-  const bandBottom = Math.max(by + noteH + 12, gTop + 36);
+  // B - Dollarkurs als Kurve
+  const bX = M + 190, bW = 196;
+  doc.font(F.label).fontSize(5.5).fillColor(C.red)
+    .text('1 US-DOLLAR', bX, numTop, { characterSpacing: 0.9, lineBreak: false });
+  doc.font(F.small).fontSize(4.6).fillColor(C.muted)
+    .text('LOG-SKALA', 0, numTop + 0.7, { width: bX + bW, align: 'right', characterSpacing: 0.8, lineBreak: false });
+  hair(doc, bX, bX + bW, numTop + 8.5, C.line, 0.5);
+  const kTop = numTop + 12, kH = 22, kMin = 4, kMax = 14.4;
+  function kursY(v) { return kTop + kH - (Math.log10(v) - kMin) / (kMax - kMin) * kH; }
+  hair(doc, bX, bX + bW, kTop + kH, C.line, 0.5);
+  const kurs = [[bX + 4, 18000], [bX + 100, 6.3e11], [bX + 191, 4.2e12]];
+  doc.lineWidth(1).strokeColor(C.red);
+  doc.moveTo(kurs[0][0], kursY(kurs[0][1]));
+  doc.lineTo(kurs[1][0], kursY(kurs[1][1]));
+  doc.lineTo(kurs[2][0], kursY(kurs[2][1]));
+  doc.stroke();
+  kurs.forEach(function (p) { doc.circle(p[0], kursY(p[1]), 1.7).fill(C.red); });
+  doc.font(F.small).fontSize(4.5).fillColor(C.muted);
+  doc.text('Jan. 1923', bX, kTop + kH + 2.6, { lineBreak: false });
+  doc.text('12.11.', bX + 88, kTop + kH + 2.6, { lineBreak: false });
+  doc.text('20.11.', bX + 164, kTop + kH + 2.6, { lineBreak: false });
+  doc.font(F.small).fontSize(4.8).fillColor(C.ink);
+  doc.text('18.000', bX, kTop + kH + 7.2, { lineBreak: false });
+  doc.text('630 Mrd.', bX + 88, kTop + kH + 7.2, { lineBreak: false });
+  doc.text('4,2 Bio.', bX + 164, kTop + kH + 7.2, { lineBreak: false });
+
+  // C - Mordstatistik als Punktraster
+  const dX = M + 400, dW = CW - 400;
+  doc.font(F.label).fontSize(5.5).fillColor(C.red)
+    .text('POLITISCHE MORDE 1919–1922', dX, numTop, { characterSpacing: 0.7, lineBreak: false });
+  hair(doc, dX, dX + dW, numTop + 8.5, C.line, 0.5);
+  const dCols = 30, dPitch = 2.0, dRad = 0.9, dTop = numTop + 12;
+  for (let i = 0; i < 354; i++) {
+    const dc = i % dCols, dr = Math.floor(i / dCols);
+    doc.circle(dX + dc * dPitch + dRad + 0.4, dTop + dr * dPitch + dRad, dRad).fill(C.red);
+  }
+  const dH = Math.ceil(354 / dCols) * dPitch;
+  doc.font(F.num).fontSize(8.6).fillColor(C.ink).text('354', dX + 66, dTop - 1.5, { lineBreak: false });
+  doc.font(F.small).fontSize(4.6).fillColor(C.muted).text('von rechts', dX + 67, dTop + 7.4, { lineBreak: false });
+  const lY = dTop + dH + 4;
+  for (let i = 0; i < 22; i++) doc.circle(dX + i * dPitch + dRad + 0.4, lY + dRad, dRad).fill(C.muted);
+  doc.font(F.small).fontSize(5.4).fillColor(C.ink).text('22 von links', dX + 47, lY - 2, { lineBreak: false });
+  doc.font(F.small).fontSize(4.6).fillColor(C.muted).text('326 davon ungesühnt', dX, lY + 8.6, { lineBreak: false });
+
+  const bandNote = 'Preise: Deutscher Bundestag (Brot Dez. 1919 / Jan. 1923 / Nov. 1923) · Kurse: Deutsche Bundesbank, Statistisches Reichsamt · Zeitachse schematisch.';
+  doc.font('Helvetica').fontSize(4.9).fillColor(C.muted).text(bandNote, aX, numTop + 53, { width: 386, lineGap: 0.8 });
+
+  const bandBottom = Math.max(numTop + 54, numTop + 60) + 6;
   doc.font('Times-Italic').fontSize(9.6).fillColor(C.ink)
     .text('Vier Jahre Krise – die Republik steht noch, aber sie hat zwei Minister und das Vertrauen der Sparer verloren.',
       M, bandBottom + 6, { width: CW, lineGap: 1 });
@@ -709,6 +724,25 @@ function pageTwo(doc, imgs) {
     .text('Die Archivfotos sind zeitgenössische Aufnahmen, aber Ausschnitte ohne Zusammenhang: Wer, wo, wann – das steht nur in der Bildunterschrift. '
       + 'Die KI-Illustration ist eine Rekonstruktion und kein Beweis. Beim fünften Ausschnitt gehört die eingedruckte Bildzeile zum historischen Abdruck der 1930er-Jahre. Für den Vortrag zählen die belegten Fakten von Seite 1.',
       M + 12, boxY + 18, { width: CW - 26, lineGap: 1.2 });
+
+  // Legende der Bildzeichen
+  const legY = boxY + boxH + 15;
+  doc.font(F.label).fontSize(5.2).fillColor(C.red)
+    .text('ZEICHEN IM BILD', M, legY, { characterSpacing: 1.1, lineBreak: false });
+  let lx = M + 74;
+  function legendChip(label, fill, txt) {
+    doc.font(F.stamp).fontSize(4.8);
+    const chW = doc.widthOfString(label) + 8;
+    doc.rect(lx, legY - 2, chW, 8.6).fill(fill);
+    doc.fillColor('#FFFFFF');
+    doc.text(label, lx, legY - 0.3, { width: chW, align: 'center', lineBreak: false, characterSpacing: 0.5 });
+    doc.font('Helvetica').fontSize(5.2).fillColor(C.muted);
+    doc.text(txt, lx + chW + 4, legY, { lineBreak: false });
+    lx += chW + 8 + doc.widthOfString(txt) + 14;
+  }
+  legendChip('ARCHIV', C.band, 'zeitgenössische Aufnahme');
+  legendChip('KI-BILD', C.red, 'Rekonstruktion, kein Beweis');
+  legendChip('BILDTEXT 1933', '#6B6252', 'gehört zum historischen Abdruck');
 
   const footY = H - 46;
   hair(doc, M, W - M, footY - 6, C.line, 0.5);
