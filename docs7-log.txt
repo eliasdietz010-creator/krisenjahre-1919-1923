@@ -1,0 +1,13 @@
+REP site_downloads count=1
+REP site_dlmeta count=1
+REP site_promptnote count=1
+REP site_promptrow count=1
+REP site_pruefung count=1
+REP doc_meta count=1
+REP doc_teilA count=1
+REP doc_teilBintro count=1
+INSERT doc_teilB count=1
+REP doc_teilC count=1
+REP doc_bildnachweis count=1
+FERTIG
+EXIT=0
