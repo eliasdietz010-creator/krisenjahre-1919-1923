@@ -1,8 +1,0 @@
-REP meta count=1
-REP teilA count=1
-REP teilBintro count=1
-INSERT teilB count=1
-REP teilC count=1
-TAIL teilDE pos=27804
-FERTIG
-EXIT=0

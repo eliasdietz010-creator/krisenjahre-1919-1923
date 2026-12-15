@@ -1,8 +1,0 @@
-SECTION count=1 <section class='block' id='downloads'>
-SECTION count=1 <section class='block' id='quellen'>
-SECTION count=1 <section class='block' id='pruefung'>
-REP promptnote count=1
-REP promptrows count=1
-REP footer count=1
-FERTIG
-EXIT=0
