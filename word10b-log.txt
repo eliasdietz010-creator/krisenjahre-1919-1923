@@ -1,4 +1,0 @@
-REP word_pdf_link count=1
-DOC_WRITTEN
-FERTIG
-EXIT=0
