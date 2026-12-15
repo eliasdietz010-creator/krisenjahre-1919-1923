@@ -361,7 +361,7 @@ function measureCard(doc, c, idx, w, opts) {
   const photoH = wide ? 80 : 61;
   const photoRight = !wide && (idx === 1 || idx === 3);
   const txOff = photoRight ? p : p + photoW + 10;
-  const tw = w - txOff - p;
+  const tw = w - 2 * p - photoW - 10;
   const bodySize = wide ? 7.1 : 6.7;
   const labelSize = 5.2;
   const labelH = 7.0;
@@ -444,6 +444,8 @@ function drawCard(doc, c, idx, x, y, w, h, imgs, m) {
     ty += doc.heightOfString(c.kern, { width: tw, lineGap: 0.8 });
   }
   console.log('CARD' + c.n + ' y=' + Math.round(y) + ' h=' + Math.round(h) + ' right=' + Math.round(x + w) + ' textBottom=' + Math.round(ty) + ' cardBottom=' + Math.round(y + h));
+  const gapX = m.photoRight ? photoX - (tx + tw) : tx - (photoX + m.photoW);
+  console.log('CARD' + c.n + ' TEXT_GAP=' + Math.round(gapX) + ' TW=' + Math.round(tw) + ' TEXT_BOTTOM_OK=' + (ty <= y + h - p ? 'OK' : 'OVER'));
   return y + h;
 }
 
