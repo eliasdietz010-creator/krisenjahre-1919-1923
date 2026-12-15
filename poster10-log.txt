@@ -1,6 +1,0 @@
-REP krisen count=1
-REP poster_block count=1
-REP main_call count=1
-BUILD_WRITTEN
-FERTIG
-EXIT=0
