@@ -1,0 +1,24 @@
+name: Word 10b run
+on:
+  push:
+    paths:
+      - '.github/workflows/word10b-run.yml'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Word-Kopf korrigieren
+        run: |
+          set +e
+          python3 .github/patch_word10b.py > word10b-log.txt 2>&1
+          echo EXIT=$? >> word10b-log.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add word10b-log.txt Antworten-und-Prompts.doc
+          git diff --cached --quiet
+          if [ $? -eq 0 ]; then echo 'keine Aenderung' >> word10b-log.txt; exit 0; fi
+          git commit -m 'Word-Kopf: PDF-Link 1 Blatt'
+          git push
