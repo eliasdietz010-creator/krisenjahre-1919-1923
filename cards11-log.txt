@@ -1,5 +1,0 @@
-REP card_tw count=1
-REP drawcard_end count=1
-PDF_JS_WRITTEN
-FERTIG
-EXIT=0
