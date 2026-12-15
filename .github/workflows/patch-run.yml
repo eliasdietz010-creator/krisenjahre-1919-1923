@@ -1,0 +1,24 @@
+name: Patch run
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-run.yml'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch ausfuehren
+        run: |
+          set +e
+          python3 .github/patch_site.py > patch-log.txt 2>&1
+          echo EXIT=$? >> patch-log.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add patch-log.txt index.html
+          git diff --cached --quiet
+          if [ $? -eq 0 ]; then echo 'keine Aenderung' >> patch-log.txt; exit 0; fi
+          git commit -m 'Website: Fassung 6 (Patch mit Log)'
+          git push
