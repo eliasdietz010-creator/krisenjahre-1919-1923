@@ -1,0 +1,24 @@
+name: Poster 7 run
+on:
+  push:
+    paths:
+      - '.github/workflows/poster7-run.yml'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plakat patchen
+        run: |
+          set +e
+          python3 .github/patch_poster7.py > poster7-log.txt 2>&1
+          echo EXIT=$? >> poster7-log.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add poster7-log.txt build-pdf.js
+          git diff --cached --quiet
+          if [ $? -eq 0 ]; then echo 'keine Aenderung' >> poster7-log.txt; exit 0; fi
+          git commit -m 'Plakat: Quellenkritik-Kasten entfernt, gealterte Zeitungsausschnitte'
+          git push
