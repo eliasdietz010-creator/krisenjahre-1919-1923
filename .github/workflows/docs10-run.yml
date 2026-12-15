@@ -1,0 +1,24 @@
+name: Docs 10 run
+on:
+  push:
+    paths:
+      - '.github/workflows/docs10-run.yml'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Website und Word auf Fassung 10 patchen
+        run: |
+          set +e
+          python3 .github/patch_docs10.py > docs10-log.txt 2>&1
+          echo EXIT=$? >> docs10-log.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs10-log.txt index.html Antworten-und-Prompts.doc
+          git diff --cached --quiet
+          if [ $? -eq 0 ]; then echo 'keine Aenderung' >> docs10-log.txt; exit 0; fi
+          git commit -m 'Website und Word Fassung 10: Ein-Blatt-Poster, Prompt 21, Antwort 18'
+          git push
