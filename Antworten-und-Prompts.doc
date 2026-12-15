@@ -24,7 +24,7 @@ li{margin-bottom:3pt}
 </head>
 <body>
 
-<p class='meta'>Geschichte · Schulprojekt · Stand: 15. Dezember 2026 · Fassung 10</p>
+<p class='meta'>Geschichte · Schulprojekt · Stand: 15. Dezember 2026 · Fassung 11</p>
 <h1>Krisenjahre 1919–1923</h1>
 <p><b>Dokumentation:</b> Plakat, alle Prompts und alle Antworten der KI</p>
 <p class='small'>Plakat: A4-PDF mit einem Blatt, im Render-Build mit pdfkit gesetzt (Abril Fatface, Oswald, Times/Helvetica) · Website: https://krisenjahre-1919-1923.onrender.com · PDF (1 Blatt): https://krisenjahre-1919-1923.onrender.com/plakat.pdf · Quelltext: https://github.com/eliasdietz010-creator/krisenjahre-1919-1923</p>
@@ -67,10 +67,12 @@ li{margin-bottom:3pt}
 <div class='prompt'>„Ich kann das irgendwie nicht auf dem schulletop downloaden“</div>
 <p><b>18.</b> (Ein-Blatt-Poster)</p>
 <div class='prompt'>„Mach bitte aus den 2 Blättern ein richtiges plakat keine tabelle und 1 blatt“</div>
-<p class='small'>In der Tabelle in Teil C sind die letzten acht Nachrichten als Nr. 14–21 geführt; dort stehen auch die technischen Zwischen-Prompts 3–6.</p>
+<p><b>19.</b> (Textüberlauf auf Karten)</p>
+<div class='prompt'>„Der text geht bei manchen über das bild“</div>
+<p class='small'>In der Tabelle in Teil C sind die letzten neun Nachrichten als Nr. 14–22 geführt; dort stehen auch die technischen Zwischen-Prompts 3–6.</p>
 
 <h2>Teil B · Meine Antworten</h2>
-<p class='small'>Antwort 6 und 9 beschreiben den Stand von Fassung 3 – damals waren alle fünf Bilder KI-Illustrationen. Seit Antwort 11 besteht Seite 2 aus vier Archivfotos aus dem Bundesarchiv und einer KI-Illustration. Antwort 13 beschreibt das Zahlenband mit logarithmischem Dollarkurs; Antwort 14 ersetzt ihn durch die lineare Achse von 0 bis 4,2 Billionen Mark. Die Antworten 6–11 beschreiben den früheren Kasten zur Quellenkritik; seit Antwort 15 ist er entfernt. Antwort 16 ergänzt den Abgleich mit dem Lehrbuch (S. 36–37 und 39). Antwort 17 beschreibt den Download-Fix für den Schul-Laptop. Antwort 18 beschreibt das Ein-Blatt-Poster mit Karten statt Tabelle.</p>
+<p class='small'>Antwort 6 und 9 beschreiben den Stand von Fassung 3 – damals waren alle fünf Bilder KI-Illustrationen. Seit Antwort 11 besteht Seite 2 aus vier Archivfotos aus dem Bundesarchiv und einer KI-Illustration. Antwort 13 beschreibt das Zahlenband mit logarithmischem Dollarkurs; Antwort 14 ersetzt ihn durch die lineare Achse von 0 bis 4,2 Billionen Mark. Die Antworten 6–11 beschreiben den früheren Kasten zur Quellenkritik; seit Antwort 15 ist er entfernt. Antwort 16 ergänzt den Abgleich mit dem Lehrbuch (S. 36–37 und 39). Antwort 17 beschreibt den Download-Fix für den Schul-Laptop. Antwort 18 beschreibt das Ein-Blatt-Poster mit Karten statt Tabelle. Antwort 19 behebt den Textüberlauf auf den Karten mit Foto rechts (Fassung 11).</p>
 <h3>Antwort 1 – Ankündigung des Plakats</h3>
 <div class='answer'>
 <p>Ich baue dir das Plakat als gestaltete Vorlage (A4-Hochformat) mit Zeitstrahl, Faktenboxen und allen fünf Themen. Da dein Rechner gerade nicht erreichbar ist, arbeite ich cloud-seitig und liefere es als bearbeitbares Design plus PNG-Export – vorher prüfe ich kurz die Zahlen und das Layout-Schema.</p>
@@ -279,6 +281,13 @@ li{margin-bottom:3pt}
 <p><b>Geprüft:</b> Build auf Render: <i>FONTS_OK=4/4</i>, <i>IMAGES_OK=6/6</i>, <i>PDF_PAGES=1</i>, <i>POSTER_CHECK_FIT=OK</i>, <i>POSTER_CHECK_CARDS=OK</i>; Karten von 153 bis 645 pt, Band ab 654 pt, Legende 764 pt, Fußzeile 790 pt. Eine Sichtprüfung am Bildschirm war nicht möglich, weil der Computer in diesem Durchgang nicht erreichbar war.</p>
 </div>
 
+<h3>Antwort 19 – Textspalte neben dem Foto (Fassung 11)</h3>
+<div class='answer'>
+<p>Die Ursache war ein Rechenfehler im Layout: Bei den Karten mit Foto auf der rechten Seite (02 Politische Morde und 04 Hyperinflation) bekam die Textspalte die volle Kartenbreite. Deshalb lief die Schrift unter das Foto.</p>
+<p>Jetzt ist die Textbreite auf allen fünf Karten gleich berechnet: Kartenbreite minus beide Ränder, minus Fotobreite und 10 pt Abstand. Der Text endet damit immer 10 pt vor dem Foto, auch wenn das Foto rechts steht.</p>
+<p><b>Geprüft:</b> Build auf Render: <i>PDF_PAGES=1</i>, <i>POSTER_CHECK_FIT=OK</i>, <i>POSTER_CHECK_CARDS=OK</i>; alle fünf Karten melden <i>TEXT_GAP=10</i> und <i>TEXT_BOTTOM_OK=OK</i>. Die Karten 02 und 04 sind jetzt genauso hoch gefüllt wie die anderen (Textunterkante 311 bzw. 481 pt, Kartenunterkante 320 bzw. 498 pt). Zahlenband, Legende und Fußzeile bleiben an derselben Stelle. Eine Sichtprüfung am Bildschirm war nicht möglich, weil der Computer in diesem Durchgang nicht erreichbar war.</p>
+</div>
+
 <h2 class='pb'>Teil C · Arbeits-Prompts (Reihenfolge der Verwendung)</h2>
 <table>
 <tr><th style='width:6%'>Nr.</th><th>Prompt</th><th style='width:26%'>Ergebnis</th></tr>
@@ -303,6 +312,7 @@ li{margin-bottom:3pt}
 <tr><td>19</td><td>„Lehrbuchseiten zum abgleichen und bestätigen der fakten“</td><td>Lehrbuch-Abgleich S. 36–37 und 39; Hyperinflation, Reparationen, Währungsreform und Hitlerputsch bestätigt; Fassung 8</td></tr>
 <tr><td>20</td><td>„Ich kann das irgendwie nicht auf dem schulletop downloaden“</td><td>Download-Attribut und Dateinamen für beide Downloads; Hinweis „Link speichern unter…“; Fassung 9</td></tr>
 <tr><td>21</td><td>„Mach bitte aus den 2 Blättern ein richtiges plakat keine tabelle und 1 blatt“</td><td>Ein-Blatt-Poster mit fünf freien Krisen-Karten und Fotos statt Matrix-Tabelle; zweite Seite entfernt; Fassung 10</td></tr>
+<tr><td>22</td><td>„Der text geht bei manchen über das bild“</td><td>Textspalte auf Karten 02 und 04 (Foto rechts) begrenzt; Text endet 10 pt vor dem Foto; Fassung 11</td></tr>
 </table>
 
 <h2>Teil D · Quellen</h2>
