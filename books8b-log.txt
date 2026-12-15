@@ -1,0 +1,11 @@
+REP site_fassung count=1
+REP site_quellen_note count=1
+REP site_lehrbuch_li count=1
+REP site_promptnote count=1
+REP site_promptrow count=1
+REP site_pruefnote count=1
+REP site_checkbox count=1
+REP doc_meta count=1
+REP doc_teilA count=0
+FAIL doc_teilA count=0
+EXIT=1
