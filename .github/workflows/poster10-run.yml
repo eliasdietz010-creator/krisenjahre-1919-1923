@@ -1,0 +1,24 @@
+name: Poster 10 run
+on:
+  push:
+    paths:
+      - '.github/workflows/poster10-run.yml'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build-pdf.js auf Ein-Blatt-Poster patchen
+        run: |
+          set +e
+          python3 .github/patch_poster10.py > poster10-log.txt 2>&1
+          echo EXIT=$? >> poster10-log.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add poster10-log.txt build-pdf.js
+          git diff --cached --quiet
+          if [ $? -eq 0 ]; then echo 'keine Aenderung' >> poster10-log.txt; exit 0; fi
+          git commit -m 'Plakat: ein Blatt, freie Karten statt Tabelle (Fassung 10)'
+          git push
