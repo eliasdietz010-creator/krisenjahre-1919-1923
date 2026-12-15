@@ -1,0 +1,7 @@
+REP tornpath count=1
+BETWEEN drawClipping i=26748 j=29484
+REP intro count=1
+REP box count=1
+REP checks count=1
+FERTIG
+EXIT=0
