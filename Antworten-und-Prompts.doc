@@ -24,7 +24,7 @@ li{margin-bottom:3pt}
 </head>
 <body>
 
-<p class='meta'>Geschichte · Schulprojekt · Stand: 15. Dezember 2026 · Fassung 7</p>
+<p class='meta'>Geschichte · Schulprojekt · Stand: 15. Dezember 2026 · Fassung 8</p>
 <h1>Krisenjahre 1919–1923</h1>
 <p><b>Dokumentation:</b> Plakat, alle Prompts und alle Antworten der KI</p>
 <p class='small'>Plakat: A4-PDF mit zwei Seiten, im Render-Build mit pdfkit gesetzt (Abril Fatface, Oswald, Times/Helvetica) · Website: https://krisenjahre-1919-1923.onrender.com · PDF (2 Seiten): https://krisenjahre-1919-1923.onrender.com/plakat.pdf · Quelltext: https://github.com/eliasdietz010-creator/krisenjahre-1919-1923</p>
@@ -61,10 +61,12 @@ li{margin-bottom:3pt}
 <div class='prompt'>„Bei den Absturz in Zahlen macht nur das 1 US-Dollar Logs Scalar. Das macht nicht so Sinn, das bitte fixen, weil der Strich geht ja nicht weiter nach oben, der bleibt dann einfach so. Sonst ist alles gut, aber fix das bitte.“</div>
 <p><b>15.</b> (Quellenkritik-Kasten und gealterte Ausschnitte)</p>
 <div class='prompt'>„Mach Hinweis zur Quellenkritik raus wen es nicht direkt in der Aufgabe steht mach ausserdem mach das Blatt (das abgerisse mit den bildern ) abgenutzter und alter“</div>
-<p class='small'>In der Tabelle in Teil C sind die letzten fünf Nachrichten als Nr. 14–18 geführt; dort stehen auch die technischen Zwischen-Prompts 3–6.</p>
+<p><b>16.</b> (Lehrbuch-Abgleich)</p>
+<div class='prompt'>„Lehrbuchseiten zum abgleichen und bestätigen der fakten“</div>
+<p class='small'>In der Tabelle in Teil C sind die letzten sechs Nachrichten als Nr. 14–19 geführt; dort stehen auch die technischen Zwischen-Prompts 3–6.</p>
 
 <h2>Teil B · Meine Antworten</h2>
-<p class='small'>Antwort 6 und 9 beschreiben den Stand von Fassung 3 – damals waren alle fünf Bilder KI-Illustrationen. Seit Antwort 11 besteht Seite 2 aus vier Archivfotos aus dem Bundesarchiv und einer KI-Illustration. Antwort 13 beschreibt das Zahlenband mit logarithmischem Dollarkurs; Antwort 14 ersetzt ihn durch die lineare Achse von 0 bis 4,2 Billionen Mark. Die Antworten 6–11 beschreiben den früheren Kasten zur Quellenkritik; seit Antwort 15 ist er entfernt.</p>
+<p class='small'>Antwort 6 und 9 beschreiben den Stand von Fassung 3 – damals waren alle fünf Bilder KI-Illustrationen. Seit Antwort 11 besteht Seite 2 aus vier Archivfotos aus dem Bundesarchiv und einer KI-Illustration. Antwort 13 beschreibt das Zahlenband mit logarithmischem Dollarkurs; Antwort 14 ersetzt ihn durch die lineare Achse von 0 bis 4,2 Billionen Mark. Die Antworten 6–11 beschreiben den früheren Kasten zur Quellenkritik; seit Antwort 15 ist er entfernt. Antwort 16 ergänzt den Abgleich mit dem Lehrbuch (S. 36–37 und 39).</p>
 <h3>Antwort 1 – Ankündigung des Plakats</h3>
 <div class='answer'>
 <p>Ich baue dir das Plakat als gestaltete Vorlage (A4-Hochformat) mit Zeitstrahl, Faktenboxen und allen fünf Themen. Da dein Rechner gerade nicht erreichbar ist, arbeite ich cloud-seitig und liefere es als bearbeitbares Design plus PNG-Export – vorher prüfe ich kurz die Zahlen und das Layout-Schema.</p>
@@ -236,6 +238,23 @@ li{margin-bottom:3pt}
 <p><b>Geprüft:</b> Der Build auf Render ist durchgelaufen: <i>FONTS_OK=4/4</i>, <i>IMAGES_OK=6/6</i>, <i>PDF_PAGES=2</i>, <i>PAGE1_CHECK_FIT=OK</i>, <i>PAGE2_CHECK_LEGEND_FOOTER=OK</i>, <i>PAGE2_CHECK_RIGHT_MARGIN=OK</i>; die Legende sitzt bei 693 pt, die Fußzeile bei 790 pt (87 pt Luft). Der Deploy ist live. Eine Sichtprüfung am Bildschirm war nicht möglich, weil der Computer in diesem Durchgang nicht erreichbar war.</p>
 </div>
 
+<h3>Antwort 16 – Abgleich mit dem Lehrbuch (S. 36–37 und 39)</h3>
+<div class='answer'>
+<p>Die drei Lehrbuchseiten sind geprüft. Sie bestätigen die Angaben des Plakats zu Hyperinflation, Reparationen, Währungsreform und Hitlerputsch. Kapp-Putsch, Attentate, Zeitstrahl und die 132 Milliarden Goldmark stehen nicht auf diesen Seiten; sie bleiben mit den Online-Quellen belegt.</p>
+<p><b>Bestätigt (S. 36–37):</b></p>
+<ul>
+<li>Die Inflation begann 1914 und hatte die Währung bis Kriegsende um 50 % entwertet; die Finanzierung des passiven Widerstands mit staatlichen Zuschüssen führte zur nahezu vollständigen Entwertung (S. 37).</li>
+<li>Sparer verloren ihr Vermögen, Schuldner und Spekulanten galten als Gewinner; die Mittelschichten wandten sich von der Republik ab (S. 37).</li>
+<li>Im September 1923 beendete die Regierung Stresemann (SPD, Zentrum, DDP, DVP) den passiven Widerstand. Die Rentenmark wurde Mitte November 1923 eingeführt; der Wechselkurs wurde auf eine Billion Papiermark festgelegt (S. 37).</li>
+<li>Poincaré lehnte eine Milderung der Reparationen ab und ließ Anfang 1923 das Ruhrgebiet besetzen; die Reichsregierung rief zum passiven Widerstand auf, die Besatzungsmacht ging mit Ausweisungen, Verhaftungen und Beschlagnahmungen vor (S. 37).</li>
+<li>M 1 zeigt Münchner Lebensmittelpreise 1922/23: 1 kg Roggenbrot kostete im August 1922 16,40 Mark und im Januar 1923 300 Mark. M 2 berichtet von täglicher Gehaltsauszahlung und sofortigem Einkaufen (S. 36).</li>
+</ul>
+<p><b>Bestätigt (S. 39):</b> Die NSDAP wurde 1920 in München gegründet und putschte mit rechtsradikalen, teils konservativen und völkisch-nationalen Verbänden sowie Teilen der Reichswehr und der bayerischen Landespolizei. Hitler erklärte am 9. November 1923 die Reichsregierung für abgesetzt und rief zum „Marsch nach Berlin“ auf (M 3); die bayerische Polizei zerschlug den Putsch an der Feldherrnhalle. Das Gericht verurteilte Hitler wegen Hochverrats zu fünf Jahren Festungshaft; er kam nach neun Monaten frei (20.12.1924). Die NSDAP wurde verboten und 1925 neu gegründet.</p>
+<p><b>Kein Widerspruch bei den Brotpreisen:</b> Das Plakat nennt Berliner Preise (0,80 Mark Dezember 1919, 250 Mark Januar 1923, 201 Milliarden Mark November 1923), die Tabelle M 1 Münchner Preise für 1 kg Roggenbrot (Januar 1923: 300 Mark). Stadt, Ware und Zeitpunkt sind verschieden. Das Lehrbuch nennt bei der Ruhrbesetzung nur französische Truppen; die belgische Beteiligung ist online belegt.</p>
+<p><b>Nicht auf S. 36–37 und 39:</b> 132 Milliarden Goldmark und das Londoner Ultimatum 1921, der Kapp-Putsch 13.–17. März 1920, die Attentate (Erzberger 26.8.1921, Rathenau 24.6.1922), die Weimarer Verfassung (11.8.1919), Gumbels 354 zu 22 Morde sowie die Dollarkurse (18.000 Mark, 630 Mrd. Mark, 4,2 Billionen Mark). Diese Angaben sind weiter nur online belegt (Bundestag, LeMO, Bundesarchiv, bpb, Gumbel).</p>
+<p><b>Eingetragen:</b> Quellenabschnitt und Prüfung auf der Website und in dieser Word-Datei nennen jetzt das Lehrbuch mit den Seiten 36–37 und 39; der Platzhalter „Seitenzahl ergänzen“ ist entfernt. Neue Fassung: 8.</p>
+</div>
+
 <h2 class='pb'>Teil C · Arbeits-Prompts (Reihenfolge der Verwendung)</h2>
 <table>
 <tr><th style='width:6%'>Nr.</th><th>Prompt</th><th style='width:26%'>Ergebnis</th></tr>
@@ -257,10 +276,11 @@ li{margin-bottom:3pt}
 <tr><td>16</td><td>„Kannst du noch ein paar verschiedene Bildmittel mit reinpacken, Anschaulichkeit her?“</td><td>Zahlenband als drei Schaubilder (Brot-Balken, Dollarkurs-Kurve, Punktraster 354 : 22), Legende der Bildzeichen auf Seite 2</td></tr>
 <tr><td>17</td><td>„Bei den Absturz in Zahlen macht nur das 1 US-Dollar Logs Scalar. Das macht nicht so Sinn, das bitte fixen, weil der Strich geht ja nicht weiter nach oben, der bleibt dann einfach so. Sonst ist alles gut, aber fix das bitte.“</td><td>Dollarkurs linear 0–4,2 Billionen Mark; Kurve steigt bis zur Oberkante; Brot-Balken bleiben logarithmisch; Fassung 6</td></tr>
 <tr><td>18</td><td>„Mach Hinweis zur Quellenkritik raus wen es nicht direkt in der Aufgabe steht mach ausserdem mach das Blatt (das abgerisse mit den bildern ) abgenutzter und alter“</td><td>Kasten „Hinweis zur Quellenkritik“ entfernt; Zeitungsausschnitte gealtert (Gilb, Stockflecken, Knicke, ausgefranste Ränder); Fassung 7</td></tr>
+<tr><td>19</td><td>„Lehrbuchseiten zum abgleichen und bestätigen der fakten“</td><td>Lehrbuch-Abgleich S. 36–37 und 39; Hyperinflation, Reparationen, Währungsreform und Hitlerputsch bestätigt; Fassung 8</td></tr>
 </table>
 
 <h2>Teil D · Quellen</h2>
-<p class='small'>Alle Links und Zahlen wurden zuletzt am 15. Dezember 2026 geprüft. Online bestätigt: Dollarkurs 4,2 Billionen Papiermark am 20.11.1923 und 630 Mrd. Mark am 12.11.1923; Rentenmark ab 15.11.1923 (1 : 1 Billion); Brotpreise 0,80 Mark (Dez. 1919), 250 Mark (Jan. 1923) und 201 Mrd. Mark (Nov. 1923); Dollarkurs Januar 1923 rund 18.000 Mark; 354 zu 22 Morde, 326 davon von rechts ungesühnt; Reparationen 132 Mrd. Mark (Londoner Ultimatum 1921); Kapp-Putsch 13.–17.3.1920; Hitlerputsch 8./9.11.1923 mit 16 toten Putschisten und 4 toten Polizisten; Haftentlassung Hitlers am 20.12.1924. Mit * markierte Angaben sind zusätzlich mit dem Lehrbuch abzugleichen; dort fehlen noch die Seitenzahlen.</p>
+<p class='small'>Alle Links und Zahlen wurden zuletzt am 15. Dezember 2026 geprüft. Online bestätigt: Dollarkurs 4,2 Billionen Papiermark am 20.11.1923 und 630 Mrd. Mark am 12.11.1923; Rentenmark ab 15.11.1923 (1 : 1 Billion); Brotpreise 0,80 Mark (Dez. 1919), 250 Mark (Jan. 1923) und 201 Mrd. Mark (Nov. 1923); Dollarkurs Januar 1923 rund 18.000 Mark; 354 zu 22 Morde, 326 davon von rechts ungesühnt; Reparationen 132 Mrd. Mark (Londoner Ultimatum 1921); Kapp-Putsch 13.–17.3.1920; Hitlerputsch 8./9.11.1923 mit 16 toten Putschisten und 4 toten Polizisten; Haftentlassung Hitlers am 20.12.1924. Mit dem Lehrbuch abgeglichen (S. 36–37 und 39): Hyperinflation, Reparationen, Währungsreform und Hitlerputsch. Kapp-Putsch, Attentate, 132 Mrd. Goldmark und Zeitstrahl stehen nicht auf diesen Seiten und sind weiter nur online belegt.</p>
 <ul>
 <li><b>Deutscher Bundestag</b>, „Hyperinflation in Deutschland 1923“, 10.10.2023 – Brotpreise Dezember 1919 bis November 1923 (0,80 Mark Dezember 1919; 250 Mark Januar 1923; 201 Milliarden Mark November 1923); Rentenmark ab 15.11.1923, 1 Billion Papiermark = 1 Rentenmark, 1 Dollar = 4,20 Rentenmark.<br><span class='small'>https://www.bundestag.de/parlament/geschichte/100-jahre-weimar/hyperinflation-970722</span></li>
 <li><b>Deutsches Historisches Museum, LeMO</b>, „Inflation 1923“ – Dollar-Kurs 4,2 Billionen Papiermark = 4,20 Rentenmark; Grundkapital der Rentenbank; Währungsreform am 15. November 1923.<br><span class='small'>https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/inflation</span></li>
@@ -282,13 +302,13 @@ li{margin-bottom:3pt}
 <li><b>Bundesarchiv</b>, „Politische Morde in der Weimarer Republik“ und „Unterzeichnung der Weimarer Verfassung“ – Mord an Erzberger am 26.8.1921, Mord an Rathenau am 24.6.1922; Verfassung vom 11.8.1919.<br><span class='small'>https://weimar.bundesarchiv.de/WEIMAR/DE/Content/Virtuelle-Ausstellungen/Nach-dem-grossen-Krieg/2022-08-18_politische-morde.html</span></li>
 <li><b>Deutsche Bundesbank / Statistisches Reichsamt</b> – im Zahlenband des Plakats als Kursquelle genannt (Zeitachse schematisch); die einzelnen Kurswerte sind über Bundesarchiv, LeMO und LWL belegt.</li>
 <li><b>Bildnachweis PDF</b> – fünf zeitgenössische Fotos aus dem Bundesarchiv (alle CC BY-SA 3.0 DE): Bild 146-1972-033-17 (Otto Haeckel, Kapp-Putsch), Bild 183-L40010 (Walther Rathenau), Bild 183-R09876 (Ruhrbesetzung), Bild 102-00104 (Georg Pahl, Inflation), Bild 119-1426 (Odeonsplatz); dazu eine KI-Illustration (Freebuff, 8. Dezember 2026). Seite 1 zeigt alle fünf Archivfotos, Seite 2 vier davon und die KI-Illustration als gealterte, gerissene Zeitungsausschnitte; jeder Ausschnitt trägt den Stempel „ARCHIV“ oder „KI-BILD“.<br><span class='small'>https://commons.wikimedia.org/wiki/Category:Bundesarchiv</span></li>
-<li>*<b>Lehrbuch</b> – Reparationen (132 Mrd. Goldmark, Londoner Ultimatum 1921), Kapp-Putsch, Hitlerputsch, Attentate: Seitenzahl ergänzen.</li>
+<li><b>Lehrbuch Geschichte</b> – S. 36–37 und 39, Kapitel „Weimarer Republik – Die erste deutsche Demokratie“: S. 36 „Die Hyperinflation 1923“ (M 1 Münchner Lebensmittelpreise 1922/23; M 2 Bericht der Zeitzeugin Dorothea Günther); S. 37 „Reparationen als gefährlicher Konfliktstoff“, „Die Hyperinflation von 1923“, „Kurswechsel und Währungsreform“; S. 39 „Der Hitlerputsch 1923“ („Der Putsch“, „Das Strafverfahren und die Urteile“).</li>
 </ul>
 
 <h2>Teil E · Offene Punkte vor der Abgabe</h2>
 <ul>
 <li>Namen und Klasse im Fuß des Plakats ergänzen.</li>
-<li>Lehrbuchseiten in der Quellenzeile nachtragen; die Angaben sind online belegt (siehe Teil D).</li>
+<li>Lehrbuchseiten für Kapp-Putsch, Attentate, 132 Mrd. Goldmark und Zeitstrahl ergänzen, falls das Buch sie an anderer Stelle behandelt; die Seiten 36–37 und 39 sind eingetragen und bestätigen Hyperinflation, Reparationen, Währungsreform und Hitlerputsch.</li>
 <li>PDF von der Website laden (2 Seiten: Plakat + Bildteil) und beide Seiten ausdrucken; dabei die Reißkanten und den Beschnitt der fünf Motive prüfen.</li>
 <li>Im Zahlenband die Skalen erklären können: Brot-Balken logarithmisch, Dollarkurs linear von 0 bis 4,2 Billionen Mark, Mordstatistik als Punktraster (354 : 22).</li>
 <li>Jede Person übt jede Krise anhand der Zeile: Datum, Ursachen, Verlauf, Folgen.</li>
