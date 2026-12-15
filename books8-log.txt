@@ -1,0 +1,7 @@
+REP site_fassung count=1
+REP site_quellen_note count=1
+REP site_lehrbuch_li count=1
+REP site_promptnote count=1
+REP site_promptrow count=0
+FAIL site_promptrow count=0
+EXIT=1
